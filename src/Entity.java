@@ -11,9 +11,6 @@ public class Entity {
         this. strength = strength;
     }
 
-    public Entity() {
-    }
-
     public int getHealth() {
         return health;
     }
