@@ -1,40 +1,54 @@
-public class Entity {
-    private String name;
-    private int health;
-    private int speed;
-    private int strength;
+/**
+ * Abstract base class for all entities in the game (players, enemies, NPCs).
+ */
+public abstract class Entity {
+    protected String name;
+    protected int health;
+    protected int maxHealth;
+    protected int attack;
+    protected int defense;
+    protected int speed;
 
-    public Entity(String name, int health, int speed, int strength) {
-        this.name = name;
-        this.health = health;
-        this.speed = speed;
-        this. strength = strength;
+    /**
+     * Applies damage to the entity and reduces its health.
+     * @param damage Amount of damage to apply.
+     */
+    public void takeDamage(int damage) {
+        //stub
     }
 
-    public int getHealth() {
-        return health;
-    }
-
-    public void setHealth(int health) {
-        this.health = health;
+    /**
+     * Checks if the entity is still alive.
+     * @return true if health > 0, false otherwise.
+     */
+    public boolean isAlive() {
+        return false;
     }
 
     public String getName() {
-        return name;
+        return null;
     }
 
-    public double attackDamage() {
-        return (double) strength / 10;
+    public int getAttack() {
+        return 0;
     }
 
-    public void takeDamage(int damage) {
-        this.health -= damage;
-        if (this.health < 0) {
-            this.health = 0;
-        }
+    public int getDefense() {
+        return 0;
     }
 
-    public boolean isDead() {
-        return health <= 0;
+    public int getSpeed() {
+        return 0;
+    }
+
+    /**
+     * Sets the entity's base stats.
+     * @param health Health points.
+     * @param attack Attack value.
+     * @param defense Defense value.
+     * @param speed Speed value.
+     */
+    public void setStats(int health, int attack, int defense, int speed) {
+        //stub
     }
 }

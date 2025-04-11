@@ -1,5 +1,5 @@
-public class Goblin extends Entity {
+public class Goblin extends Hostile {
     public Goblin() {
-        super("Goblin", 50, 50, 50);
+        super();
     }
 }
