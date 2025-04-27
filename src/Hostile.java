@@ -3,21 +3,24 @@
  * These entities initiate combat with the player.
  */
 public class Hostile extends Entity {
-    private int difficultyLevel;
+    private int difficultyLevel; // Level of difficulty, based on progression
 
     /**
-     * Attacks the player with the entity's attack value.
-     * @param player The player character.
+     * Attacks the player by calculating damage.
      */
     public void attackPlayer(Player player) {
-        //stub
+        int damage = Math.max(0, this.attack - player.calculateTotalDefense());
+        player.takeDamage(damage);
     }
 
     /**
-     * Adjusts the enemy's stats based on how many rooms the player has completed.
-     * @param roomCount The number of rooms the player has completed.
+     * Scales the hostile entity's stats based on the number of rooms cleared.
      */
     public void scaleStats(int roomCount) {
-        //stub
+        this.health = 20 + roomCount * 5;
+        this.maxHealth = health;
+        this.attack = 5 + roomCount * 2;
+        this.defense = 2 + roomCount;
+        this.speed = 3 + roomCount;
     }
 }

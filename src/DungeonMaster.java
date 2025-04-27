@@ -73,12 +73,6 @@ public class DungeonMaster {
                 totalPoints = 20;
                 continue;
             }
-
-            statDistribution = new int[4];
-            statDistribution[0] = health;
-            statDistribution[1] = attack;
-            statDistribution[2] = defense;
-            statDistribution[3] = speed;
         }
 
         // Create the player with the allocated stats
