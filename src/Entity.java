@@ -2,22 +2,20 @@
  * Abstract base class for all entities in the game (players, enemies, NPCs).
  */
 public abstract class Entity {
-    protected String name;
-    protected int health;
-    protected int maxHealth;
-    protected int attack;
-    protected int defense;
-    protected int speed;
-
-    public Entity(String name, int health, int attack, int defense, int speed) {
-    }
+    protected String name; // Name of the entity
+    protected int health; // Current health points
+    protected int maxHealth; // Maximum health points
+    protected int attack; // Attack value
+    protected int defense; // Defense value
+    protected int speed; // Speed value
 
     /**
      * Applies damage to the entity and reduces its health.
      * @param damage Amount of damage to apply.
      */
     public void takeDamage(int damage) {
-        health-=damage;
+        health -= damage;
+        if (health < 0) health = 0;
     }
 
     /**
@@ -30,10 +28,6 @@ public abstract class Entity {
 
     public String getName() {
         return name;
-    }
-
-    public int getHealth() {
-        return health;
     }
 
     public int getAttack() {
@@ -56,39 +50,10 @@ public abstract class Entity {
      * @param speed Speed value.
      */
     public void setStats(int health, int attack, int defense, int speed) {
-        //stub
-    }
-
-    /**
-     * Sets the health of the entity.
-     * @param health The new health value.
-     */
-    public void setHealth(int health) {
         this.health = health;
-    }
-
-    /**
-     * Sets the attack value of the entity.
-     * @param attack The new attack value.
-     */
-    public void setAttack(int attack) {
+        this.maxHealth = health;
         this.attack = attack;
-    }
-
-    /**
-     * Sets the defense value of the entity.
-     * @param defense The new defense value.
-     */
-    public void setDefense(int defense) {
         this.defense = defense;
-    }
-
-    /**
-     * Sets the speed value of the entity.
-     * @param speed The new speed value.
-     */
-    public void setSpeed(int speed) {
         this.speed = speed;
     }
-
 }
