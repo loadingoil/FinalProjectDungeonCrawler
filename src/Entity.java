@@ -9,12 +9,15 @@ public abstract class Entity {
     protected int defense;
     protected int speed;
 
+    public Entity(String name, int health, int attack, int defense, int speed) {
+    }
+
     /**
      * Applies damage to the entity and reduces its health.
      * @param damage Amount of damage to apply.
      */
     public void takeDamage(int damage) {
-        //stub
+        health-=damage;
     }
 
     /**
@@ -22,23 +25,27 @@ public abstract class Entity {
      * @return true if health > 0, false otherwise.
      */
     public boolean isAlive() {
-        return false;
+        return health > 0;
     }
 
     public String getName() {
-        return null;
+        return name;
+    }
+
+    public int getHealth() {
+        return health;
     }
 
     public int getAttack() {
-        return 0;
+        return attack;
     }
 
     public int getDefense() {
-        return 0;
+        return defense;
     }
 
     public int getSpeed() {
-        return 0;
+        return speed;
     }
 
     /**
@@ -51,4 +58,37 @@ public abstract class Entity {
     public void setStats(int health, int attack, int defense, int speed) {
         //stub
     }
+
+    /**
+     * Sets the health of the entity.
+     * @param health The new health value.
+     */
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    /**
+     * Sets the attack value of the entity.
+     * @param attack The new attack value.
+     */
+    public void setAttack(int attack) {
+        this.attack = attack;
+    }
+
+    /**
+     * Sets the defense value of the entity.
+     * @param defense The new defense value.
+     */
+    public void setDefense(int defense) {
+        this.defense = defense;
+    }
+
+    /**
+     * Sets the speed value of the entity.
+     * @param speed The new speed value.
+     */
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+
 }

@@ -1,23 +1,26 @@
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Represents a room in the dungeon. Each room contains entities and the player moves from room to room.
  */
-public class Room {
-    private ArrayList<Entity> entities;
-    private int roomNumber;
+    public class Room {
+        private List<Entity> entities;
+        private int roomNumber;
 
-    public Room(int roomNumber) {
-        this.entities = new ArrayList<>();
-        this.roomNumber = roomNumber;
-    }
+        public Room(int roomNumber) {
+            this.entities = new ArrayList<>();
+            this.roomNumber = roomNumber;
+        }
 
     /**
      * Adds an entity to the room.
      * @param e The entity to add.
      */
     public void addEntity(Entity e) {
-        //stub
+        if (e != null) {
+            entities.add(e);
+        }
     }
 
     /**
@@ -25,7 +28,7 @@ public class Room {
      * @param e The entity to remove.
      */
     public void removeEntity(Entity e) {
-        //stub
+        entities.remove(e);
     }
 
     /**
@@ -34,14 +37,41 @@ public class Room {
      * @return The new score.
      */
     public int addScore(int points) {
-        return 0;
+        return points;
+    }
+
+    /**
+     * Retrieves the first entity from the room, or null if no entities.
+     * @return The first entity in the room, or null.
+     */
+    public Entity getEntity() {
+        if (entities.isEmpty()) {
+            return null;
+        }
+        return entities.getFirst();
     }
 
     /**
      * Retrieves the list of entities in the room.
      * @return The list of entities.
      */
-    public ArrayList<Entity> getEntities() {
+    public List<Entity> getEntities() {
         return entities;
+    }
+
+    /**
+     * Retrieves the room number.
+     * @return The room's number.
+     */
+    public int getRoomNumber() {
+        return roomNumber;
+    }
+
+    /**
+     * Checks if the room has been cleared (no entities left).
+     * @return true if cleared, false otherwise.
+     */
+    public boolean isCleared() {
+        return entities.isEmpty();
     }
 }
