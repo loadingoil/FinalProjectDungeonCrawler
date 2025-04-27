@@ -13,13 +13,16 @@ public class Equipment extends Item {
      * Constructs a new Equipment item with the specified stat bonuses.
      *
      * @param name The name of the equipment item.
+     * @param description The description of the equipment item.
      * @param healthBonus The health bonus provided by the equipment.
      * @param attackBonus The attack bonus provided by the equipment.
      * @param defenseBonus The defense bonus provided by the equipment.
      * @param speedBonus The speed bonus provided by the equipment.
      */
-    public Equipment(String name, int healthBonus, int attackBonus, int defenseBonus, int speedBonus) {
-        super(name);  // Call the parent class constructor
+    public Equipment(String name, String description, int healthBonus, int attackBonus, int defenseBonus, int speedBonus) {
+        this.name = name;
+        this.description = description;
+        this.isEquippable = true;
         this.healthBonus = healthBonus;
         this.attackBonus = attackBonus;
         this.defenseBonus = defenseBonus;

@@ -1,35 +1,72 @@
+import java.util.ArrayList;
+
 /**
  * Represents the player character and manages inventory, equipment, and actions.
  */
 public class Player extends Entity {
-    private Item[] inventory;
+    private ArrayList<Item> inventory;
+    private Item[] equippedItems;
     private int statPoints;
 
-    public Player(String name, int health, int attack, int defense, int speed) {
-        super(name, health, attack, defense, speed);
-        this.inventory = new Item[10];
-        this.statPoints = 0;
+    public Player(String name, int statPoints) {
+        this.name = name;
+        this.statPoints = statPoints;
+        this.inventory = new ArrayList<>();
+        this.equippedItems = new Item[4];
     }
 
     /**
      * Allocates stat points to the player's base stats.
-     * @param health Health points.
-     * @param attack Attack value.
-     * @param defense Defense value.
-     * @param speed Speed value.
      */
     public void allocateStats(int health, int attack, int defense, int speed) {
-        this.setHealth(this.getHealth() + health);
-        this.setAttack(this.getAttack() + attack);
-        this.setDefense(this.getDefense() + defense);
-        this.setSpeed(this.getSpeed() + speed);
+        setStats(health, attack, defense, speed);
     }
 
     /**
-     * Calculates and applies all equipment bonuses from the inventory
-     * to the player's base stats.
-     *
-     * This method should be called when recalculating the player's effective stats.
+     * Adds an item to the player's inventory if space is available.
+     */
+    public boolean addItem(Item item) {
+        if (inventory.size() < 10) {
+            inventory.add(item);
+            return true;
+        }
+        return false; // Inventory full
+    }
+
+    /**
+     * Equips an item if it's equippable and there's a free slot.
+     */
+    public boolean equipItem(Item item) {
+        if (item.isEquippable()) {
+            for (int i = 0; i < equippedItems.length; i++) {
+                if (equippedItems[i] == null) {
+                    equippedItems[i] = item;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Unequips an item from a specific slot.
+     */
+    public void unequipItem(int slotIndex) {
+        if (slotIndex >= 0 && slotIndex < equippedItems.length) {
+            equippedItems[slotIndex] = null;
+        }
+    }
+
+    /**
+     * Uses a consumable item from the inventory.
+     */
+    public void useItem(Consumable item) {
+        item.consume(this);
+        inventory.remove(item);
+    }
+
+    /**
+     * Applies all equipped equipment bonuses to the player’s base stats.
      */
     public void applyEquipmentStats() {
         int bonusHealth = 0;
@@ -37,7 +74,7 @@ public class Player extends Entity {
         int bonusDefense = 0;
         int bonusSpeed = 0;
 
-        for (Item item : inventory) {
+        for (Item item : equippedItems) {
             if (item instanceof Equipment) {
                 Equipment equipment = (Equipment) item;
                 bonusHealth += equipment.getHealthBonus();
@@ -47,79 +84,31 @@ public class Player extends Entity {
             }
         }
 
-        // Apply bonuses on top of base stats
-        super.setHealth(getHealth() + bonusHealth);
-        super.setAttack(getAttack() + bonusAttack);
-        super.setDefense(getDefense() + bonusDefense);
-        super.setSpeed(getSpeed() + bonusSpeed);
-    }
-
-    /**
-     * Adds an item to the player's inventory if space is available.
-     * @param item Item to add.
-     * @return true if added, false if inventory is full.
-     */
-    public boolean addItem(Item item) {
-        for (int i = 0; i < inventory.length; i++) {
-            if (inventory[i] == null) {
-                inventory[i] = item;
-
-                if (item instanceof Equipment) {
-                    Equipment equipment = (Equipment) item;
-                    applyEquipmentStats(equipment);
-                }
-
-                return true;
-            }
-        }
-        return false; //Inventory is full
-    }
-
-    /**
-     * Equips an item if it's equippable.
-     * @param item Item to equip.
-     * @return true if successful, false otherwise.
-     */
-    public boolean equipItem(Item item) {
-        if (item instanceof Equipment) {
-            Equipment equipment = (Equipment) item;
-            int slot = equipment.getSlot();
-            if (slot >= 0 && slot < equippedItems.length) {
-                equippedItems[slot] = item;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Uses a consumable item.
-     * @param item Consumable item to use.
-     */
-    public void useItem(Consumable item) {
-        this.setHealth(this.getHealth() + item.getHealthBonus());
-        this.setAttack(this.getAttack() + item.getAttackBonus());
-        this.setDefense(this.getDefense() + item.getDefenseBonus());
-        this.setSpeed(this.getSpeed() + item.getSpeedBonus());
+        // Add bonuses to base stats
+        this.maxHealth += bonusHealth;
+        this.health = Math.min(this.health + bonusHealth, this.maxHealth); // Heal if max increases
+        this.attack += bonusAttack;
+        this.defense += bonusDefense;
+        this.speed += bonusSpeed;
     }
 
     /**
      * Returns a string representation of the player's inventory.
-     * @return Inventory list as a string.
      */
     public String inventoryToString() {
-        StringBuilder inventoryList = new StringBuilder("Inventory:\n");
+        StringBuilder sb = new StringBuilder("Inventory:\n");
         for (Item item : inventory) {
-            if (item != null) {
-                inventoryList.append(item.getName()).append("\n");
-            }
+            sb.append(item.getName()).append("\n");
         }
-        return inventoryList.toString();
+        return sb.toString();
     }
 
+    /**
+     * Calculates total attack value including equipment.
+     */
     public int calculateTotalAttack() {
-        int totalAttack = this.getAttack();  // Start with the base attack
-        for (Item item : inventory) {
+        int totalAttack = this.attack;
+        for (Item item : equippedItems) {
             if (item instanceof Equipment) {
                 totalAttack += ((Equipment) item).getAttackBonus();
             }
@@ -127,9 +116,12 @@ public class Player extends Entity {
         return totalAttack;
     }
 
+    /**
+     * Calculates total defense value including equipment.
+     */
     public int calculateTotalDefense() {
-        int totalDefense = this.getDefense();  // Start with the base defense
-        for (Item item : inventory) {
+        int totalDefense = this.defense;
+        for (Item item : equippedItems) {
             if (item instanceof Equipment) {
                 totalDefense += ((Equipment) item).getDefenseBonus();
             }
