@@ -14,10 +14,9 @@ public class DungeonMaster {
     /**
      * Creates a new player character.
      * @param name The name of the player.
-     * @param statDistribution Array of stats (health, attack, defense, speed) to allocate to the player.
      * @return The newly created player.
      */
-    public Player createCharacter(String name, int[] statDistribution) {
+    public Player createCharacter(String name) {
         Scanner scan = new Scanner(System.in);
 
         System.out.println("Enter a name for your character: ");
@@ -73,12 +72,6 @@ public class DungeonMaster {
                 totalPoints = 20;
                 continue;
             }
-
-            statDistribution = new int[4];
-            statDistribution[0] = health;
-            statDistribution[1] = attack;
-            statDistribution[2] = defense;
-            statDistribution[3] = speed;
         }
 
         // Create the player with the allocated stats
@@ -142,7 +135,7 @@ public class DungeonMaster {
      * Displays the current score to the player.
      */
     public static void presentScore() {
-        System.out.println("Your current score: " + score);
+        System.out.println("Your score: " + score);
     }
 
     /**
@@ -177,3 +170,5 @@ public class DungeonMaster {
         neutral.interact(player);
     }
 }
+
+// handleNone (then nextRoom ends it)
