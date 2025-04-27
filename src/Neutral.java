@@ -9,6 +9,6 @@ public class Neutral extends Entity {
      * @param player The player character.
      */
     public void interact(Player player) {
-        //stub
+        System.out.println(name + " interacts with " + player.getName() + ".");
     }
 }
