@@ -64,4 +64,9 @@ public class Equipment extends Item {
     public int getSpeedBonus() {
         return speedBonus;
     }
+
+    @Override
+    public void consume(Player player) {
+
+    }
 }

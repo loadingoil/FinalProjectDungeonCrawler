@@ -1,3 +1,4 @@
+import java.util.Random;
 import java.util.Scanner;
 
 /**
@@ -14,11 +15,11 @@ public class DungeonMaster {
     /**
      * Creates a new player character.
      * @param name The name of the player.
-     * @param statDistribution Array of stats (health, attack, defense, speed) to allocate to the player.
      * @return The newly created player.
      */
-    public Player createCharacter(String name, int[] statDistribution) {
+    public Player createCharacter(String name) {
         Scanner scan = new Scanner(System.in);
+        boolean legal = false;
 
         System.out.println("Enter a name for your character: ");
         name = scan.nextLine();
@@ -29,55 +30,76 @@ public class DungeonMaster {
         System.out.println("You have " + totalPoints + " points to distribute among your stats (Health, Attack, Defense, Speed).");
 
         while (totalPoints > 0) {
-            System.out.println("Points remaining: " + totalPoints);
-            System.out.print("Allocate points to Health: ");
-            health = scan.nextInt();
-            if (health > totalPoints) {
-                System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                continue;
+            while (!legal) {
+                System.out.println("Points remaining: " + totalPoints);
+                System.out.print("Allocate points to Health: ");
+                health = scan.nextInt();
+                if (health > totalPoints) {
+                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                    health = 0;
+                } else {
+                    legal = true;
+                    totalPoints -= health;
+                }
             }
-            totalPoints -= health;
 
-            System.out.println("Points remaining: " + totalPoints);
-            System.out.print("Allocate points to Attack: ");
-            attack = scan.nextInt();
-            if (attack > totalPoints) {
-                System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                totalPoints += health; // Reset back the health allocation
-                continue;
-            }
-            totalPoints -= attack;
+            legal = false;
 
-            System.out.println("Points remaining: " + totalPoints);
-            System.out.print("Allocate points to Defense: ");
-            defense = scan.nextInt();
-            if (defense > totalPoints) {
-                System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                totalPoints += health + attack;
-                continue;
+            while (!legal) {
+                System.out.println("Points remaining: " + totalPoints);
+                System.out.print("Allocate points to Attack: ");
+                attack = scan.nextInt();
+                if (attack > totalPoints) {
+                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                    attack = 0;
+                } else {
+                    legal = true;
+                    totalPoints -= attack;
+                }
             }
-            totalPoints -= defense;
 
-            System.out.println("Points remaining: " + totalPoints);
-            System.out.print("Allocate points to Speed: ");
-            speed = scan.nextInt();
-            if (speed > totalPoints) {
-                System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                totalPoints += health + attack + defense;
-                continue;
+            legal = false;
+
+            while (!legal) {
+                System.out.println("Points remaining: " + totalPoints);
+                System.out.print("Allocate points to Defense: ");
+                defense = scan.nextInt();
+                if (defense > totalPoints) {
+                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                    defense = 0;
+                } else {
+                    legal = true;
+                    totalPoints -= defense;
+                }
             }
-            totalPoints -= speed;
+
+            legal = false;
+
+            while (!legal) {
+                System.out.println("Points remaining: " + totalPoints);
+                System.out.print("Allocate points to Speed: ");
+                speed = scan.nextInt();
+                if (speed > totalPoints) {
+                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                    speed = 0;
+                } else {
+                    legal = true;
+                    totalPoints -= speed;
+                }
+            }
+
+            legal = false;
 
             if (totalPoints > 0) {
                 System.out.println("You didn't spend all your points. Restarting allocation.");
                 totalPoints = 20;
-                continue;
             }
         }
 
         // Create the player with the allocated stats
-        player = new Player(name, health, attack, defense, speed);
-        System.out.println("Character created: " + name + " [Health: " + health + ", Attack: " + attack + ", Defense: " + defense + ", Speed: " + speed + "]");
+        Player player = new Player(name, totalPoints);
+        player.allocateStats(health, attack, defense, speed);
+        System.out.println("Character created: " + name + "\nStats: [Health: " + health + ", Attack: " + attack + ", Defense: " + defense + ", Speed: " + speed + "]");
         return player;
     }
 
@@ -88,49 +110,27 @@ public class DungeonMaster {
         currentFloor = new Floor(floorNumber);
         currentFloorNumber = floorNumber;
         roomCount = 0;
-        System.out.println("Welcome to floor " + floorNumber);
-        generateRoomsForFloor();
-    }
-
-    /**
-     * Generates rooms for the current floor.
-     * Here we are adding 5 rooms per floor.
-     */
-    public void generateRoomsForFloor() {
-        for (int i = 0; i < 5; i++) {
-            Room room = new Room(++roomCount);
-            currentFloor.addRoom(room);
-            System.out.println("Room " + roomCount + " created!");
-        }
-    }
-
-    /**
-     * Moves the player to the next room in the dungeon.
-     * @return The next room.
-     */
-    public Room nextRoom() {
-        roomCount++;
-        currentRoom = new Room(roomCount);
-        return currentRoom;
+        System.out.println("Welcome to Floor " + floorNumber + ".");
+        currentFloor.generateRoomsForFloor();
     }
 
     /**
      * Advances the game by one turn, handling combat and interactions.
      */
-    public void nextTurn() {
-        if (currentRoom == null) {
-            nextRoom();
-        }
-
-        Entity entity = currentRoom.getEntity();
-        if (entity instanceof Hostile) {
-            handleBattle(player, (Hostile) entity);
-        } else if (entity instanceof Neutral) {
-            handleInteraction(player, (Neutral) entity);
-        } else {
-            System.out.println("The room is empty. Moving on...");
-        }
-    }
+//    public void nextTurn() {
+//        if (currentRoom == null) {
+//            nextRoom();
+//        }
+//
+//        Entity entity = currentRoom.getEntity();
+//        if (entity instanceof Hostile) {
+//            handleBattle(player, (Hostile) entity);
+//        } else if (entity instanceof Neutral) {
+//            handleInteraction(player, (Neutral) entity);
+//        } else {
+//            System.out.println("The room is empty. Moving on...");
+//        }
+//    }
 
     /**
      * Displays the current score to the player.
