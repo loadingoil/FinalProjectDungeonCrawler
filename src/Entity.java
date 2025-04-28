@@ -26,6 +26,14 @@ public abstract class Entity {
         return health > 0;
     }
 
+    public int getHealth() {
+        return health;
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
+    }
+
     public String getName() {
         return name;
     }

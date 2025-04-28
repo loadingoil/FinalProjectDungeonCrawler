@@ -4,9 +4,9 @@ import java.util.List;
 /**
  * Represents a room in the dungeon. Each room contains entities and the player moves from room to room.
  */
-    public class Room {
-        private List<Entity> entities;
-        private int roomNumber;
+    public abstract class Room {
+        private final List<Entity> entities;
+        private final int roomNumber;
 
         public Room(int roomNumber) {
             this.entities = new ArrayList<>();
