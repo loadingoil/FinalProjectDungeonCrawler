@@ -1,13 +1,25 @@
 import java.util.ArrayList;
 
 /**
- * Represents the player character and manages inventory, equipment, and actions.
+ * Represents the player character.
+ * Manages inventory, equipment, and stat calculations.
  */
 public class Player extends Entity {
     private ArrayList<Item> inventory;
     private Item[] equippedItems;
     private int statPoints;
 
+    // Base stats for equipment reset
+    private int baseHealth;
+    private int baseAttack;
+    private int baseDefense;
+    private int baseSpeed;
+
+    /**
+     * Constructs a new Player.
+     * @param name the player's name
+     * @param statPoints the points available for initial stat allocation
+     */
     public Player(String name, int statPoints) {
         this.name = name;
         this.statPoints = statPoints;
@@ -16,43 +28,52 @@ public class Player extends Entity {
     }
 
     /**
-     * Allocates stat points to the player's base stats.
+     * Allocates starting stats and records base stats for later equipment calculations.
      */
     public void allocateStats(int health, int attack, int defense, int speed) {
         setStats(health, attack, defense, speed);
+        this.baseHealth  = health;
+        this.baseAttack  = attack;
+        this.baseDefense = defense;
+        this.baseSpeed   = speed;
     }
 
     /**
-     * Adds an item to the player's inventory if space is available.
+     * Adds an item to the inventory if there is space.
+     * @return true if successful
      */
     public boolean addItem(Item item) {
         if (inventory.size() < 10) {
             inventory.add(item);
             return true;
         }
-        return false; // Inventory full
+        return false;
     }
 
     /**
-     * Equips an item if it's equippable and there's a free slot.
+     * Equips an item if it is equippable and a slot is available.
+     * @return true if successful
      */
     public boolean equipItem(Item item) {
-        if (item.isEquippable()) {
+        if (item.isEquippable() && inventory.remove(item)) {
             for (int i = 0; i < equippedItems.length; i++) {
                 if (equippedItems[i] == null) {
                     equippedItems[i] = item;
                     return true;
                 }
             }
+            // if no free slot, return it to inventory
+            inventory.add(item);
         }
         return false;
     }
 
     /**
-     * Unequips an item from a specific slot.
+     * Unequips an item at a specific slot index.
      */
     public void unequipItem(int slotIndex) {
-        if (slotIndex >= 0 && slotIndex < equippedItems.length) {
+        if (slotIndex >= 0 && slotIndex < equippedItems.length && equippedItems[slotIndex] != null) {
+            inventory.add(equippedItems[slotIndex]);
             equippedItems[slotIndex] = null;
         }
     }
@@ -61,71 +82,47 @@ public class Player extends Entity {
      * Uses a consumable item from the inventory.
      */
     public void useItem(Consumable item) {
-        item.consume(this);
-        inventory.remove(item);
+        if (inventory.remove(item)) {
+            item.consume(this);
+        }
     }
 
     /**
-     * Applies all equipped equipment bonuses to the player’s base stats.
+     * Resets stats to base and reapplies equipment bonuses.
      */
     public void applyEquipmentStats() {
-        int bonusHealth = 0;
-        int bonusAttack = 0;
-        int bonusDefense = 0;
-        int bonusSpeed = 0;
+        setStats(baseHealth, baseAttack, baseDefense, baseSpeed);
 
+        int bonusHealth = 0, bonusAttack = 0, bonusDefense = 0, bonusSpeed = 0;
         for (Item item : equippedItems) {
             if (item instanceof Equipment) {
-                Equipment equipment = (Equipment) item;
-                bonusHealth += equipment.getHealthBonus();
-                bonusAttack += equipment.getAttackBonus();
-                bonusDefense += equipment.getDefenseBonus();
-                bonusSpeed += equipment.getSpeedBonus();
+                Equipment eq = (Equipment) item;
+                bonusHealth  += eq.getHealthBonus();
+                bonusAttack  += eq.getAttackBonus();
+                bonusDefense += eq.getDefenseBonus();
+                bonusSpeed   += eq.getSpeedBonus();
             }
         }
 
-        // Add bonuses to base stats
-        this.maxHealth += bonusHealth;
-        this.health = Math.min(this.health + bonusHealth, this.maxHealth); // Heal if max increases
-        this.attack += bonusAttack;
-        this.defense += bonusDefense;
-        this.speed += bonusSpeed;
+        setStats(
+                maxHealth + bonusHealth,
+                attack    + bonusAttack,
+                defense   + bonusDefense,
+                speed     + bonusSpeed
+        );
     }
 
     /**
-     * Returns a string representation of the player's inventory.
-     */
-    public String inventoryToString() {
-        StringBuilder sb = new StringBuilder("Inventory:\n");
-        for (Item item : inventory) {
-            sb.append(item.getName()).append("\n");
-        }
-        return sb.toString();
-    }
-
-    /**
-     * Calculates total attack value including equipment.
-     */
-    public int calculateTotalAttack() {
-        int totalAttack = this.attack;
-        for (Item item : equippedItems) {
-            if (item instanceof Equipment) {
-                totalAttack += ((Equipment) item).getAttackBonus();
-            }
-        }
-        return totalAttack;
-    }
-
-    /**
-     * Calculates total defense value including equipment.
+     * Calculates the total defense including equipment bonuses.
+     * @return total defense value
      */
     public int calculateTotalDefense() {
-        int totalDefense = this.defense;
+        int total = this.defense;
         for (Item item : equippedItems) {
             if (item instanceof Equipment) {
-                totalDefense += ((Equipment) item).getDefenseBonus();
+                total += ((Equipment)item).getDefenseBonus();
             }
         }
-        return totalDefense;
+        return total;
     }
 }

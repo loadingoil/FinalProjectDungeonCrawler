@@ -1,28 +1,19 @@
 /**
- * Abstract base for all hostile entities.  Uses subclass-provided base stats
- * and a shared scaling algorithm that layers on roomCount and difficulty.
+ * Abstract base for all hostile entities.
  */
 public abstract class Hostile extends Entity {
-    // How aggressively this mob scales per room
-    final int difficultyLevel;
+    private final int difficultyLevel;
 
-    /**
-     * @param difficultyLevel multiplier for per-room stat increases
-     */
-    protected Hostile(int difficultyLevel) {
+    protected Hostile(String name, int difficultyLevel) {
+        this.name = name;
         this.difficultyLevel = difficultyLevel;
     }
 
-    // Subclasses must provide their own base stats:
     protected abstract int baseHealth();
     protected abstract int baseAttack();
     protected abstract int baseDefense();
     protected abstract int baseSpeed();
 
-    /**
-     * Recomputes stats each time you enter a new room.
-     * Always builds off the subclass's base values.
-     */
     public void scaleStats(int roomCount) {
         int healthInc  = roomCount * difficultyLevel * 3;
         int attackInc  = roomCount * difficultyLevel;
@@ -34,13 +25,9 @@ public abstract class Hostile extends Entity {
         int newDefense = baseDefense() + defenseInc;
         int newSpeed   = baseSpeed()   + speedInc;
 
-        // reset both current health and maxHealth, plus other stats
         setStats(newHealth, newAttack, newDefense, newSpeed);
     }
 
-    /**
-     * Standard attack routine against the player
-     */
     public void attackPlayer(Player player) {
         int damage = Math.max(0, this.attack - player.calculateTotalDefense());
         player.takeDamage(damage);
