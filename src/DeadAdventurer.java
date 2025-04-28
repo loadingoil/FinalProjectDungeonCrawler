@@ -1,7 +1,7 @@
 import java.util.Random;
 
 /**
- * A silent, dead adventurer who leaves behind random armor or clothing.
+ * A dead adventurer who leaves behind random armor or clothing.
  */
 public class DeadAdventurer extends Neutral {
     private Random random = new Random();
@@ -19,7 +19,15 @@ public class DeadAdventurer extends Neutral {
     private Equipment getRandomArmor() {
         int roll = random.nextInt(8);
         switch (roll) {
-            return null;
+            case 0: return new ChainmailArmor();
+            case 1: return new ClothCap();
+            case 2: return new Gauntlets();
+            case 3: return new IronHelmet();
+            case 4: return new LeatherBoots();
+            case 5: return new LeatherGloves();
+            case 6: return new Robe();
+            case 7: return new SteelBoots();
+            default: return new ClothCap();
         }
     }
 }
