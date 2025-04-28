@@ -5,16 +5,32 @@ import java.util.Random;
  */
 public class MadDwarf extends Neutral {
     private Random random = new Random();
+    private String[] nonsenseLines = {
+            "Gold for goats! Swords for soup! HAHAHA!",
+            "The walls have ears, the floor has feet! HAHAHA!",
+            "I traded my beard for a chicken once! HAHAHA!",
+            "Steel sings sweeter than any bard! I taught mine opera! HAHAHA!",
+            "Who needs pants when ya got courage?! HAHAHA!",
+            "Watching yer weight? How about the wait for yer watch? HAHAHA!",
+            "If it's a mimic, I'll give yer body a refund! HAHAHA!",
+            "Ya ever wonder if all of this ain't real, and we're just the machinations of some mad gods' twisted game...? Me neither! HAHAHA!",
+            "Exception in thread \"main\" java.lang.NullPointerException: Fooled ya! HAHAHA!",
+    };
 
     public MadDwarf() {
-        super("Mad Dwarf", "Gold for goats! Swords for soup! Hahaha!");
+        super("Mad Dwarf", "Best weapons around! Or my name ain't Grubblefink Splendor- and I dunno if I am! HAHAHA!");
     }
 
     @Override
     public void interact(Player player) {
-        talk();
+        randomTalk(); // Say random nonsense after interacted with
         Equipment weapon = getRandomWeapon();
         giveItem(player, weapon);
+    }
+
+    private void randomTalk() {
+        String line = nonsenseLines[random.nextInt(nonsenseLines.length)];
+        System.out.println("\"" + line + "\"");
     }
 
     private Equipment getRandomWeapon() {
