@@ -1,10 +1,21 @@
 import java.util.Random;
 
 /**
- * A dead adventurer who leaves behind random armor or clothing.
+ * A dead adventurer who gives random armor or clothing.
  */
 public class DeadAdventurer extends Neutral {
     private Random random = new Random();
+    private String[] lines = {
+            "...",
+            "...",
+            "...",
+            "...",
+            "...",
+            "...",
+            "...",
+            "...",
+            "Oi! Can't a dead guy rest in pieces!?"
+    };
 
     public DeadAdventurer() {
         super("Dead Adventurer", "...");
@@ -12,8 +23,14 @@ public class DeadAdventurer extends Neutral {
 
     @Override
     public void interact(Player player) {
+        randomTalk();
         Equipment armor = getRandomArmor();
         giveItem(player, armor);
+    }
+
+    private void randomTalk() {
+        String line = lines[random.nextInt(lines.length)];
+        System.out.println("\"" + line + "\"");
     }
 
     private Equipment getRandomArmor() {

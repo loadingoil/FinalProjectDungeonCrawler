@@ -5,7 +5,7 @@ import java.util.Random;
  */
 public class MadDwarf extends Neutral {
     private Random random = new Random();
-    private String[] nonsenseLines = {
+    private String[] lines = {
             "Gold for goats! Swords for soup! HAHAHA!",
             "The walls have ears, the floor has feet! HAHAHA!",
             "I traded my beard for a chicken once! HAHAHA!",
@@ -23,13 +23,13 @@ public class MadDwarf extends Neutral {
 
     @Override
     public void interact(Player player) {
-        randomTalk(); // Say random nonsense after interacted with
+        randomTalk(); // Say random line after interacted with
         Equipment weapon = getRandomWeapon();
         giveItem(player, weapon);
     }
 
     private void randomTalk() {
-        String line = nonsenseLines[random.nextInt(nonsenseLines.length)];
+        String line = lines[random.nextInt(lines.length)];
         System.out.println("\"" + line + "\"");
     }
 
