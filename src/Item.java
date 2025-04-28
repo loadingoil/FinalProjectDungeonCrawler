@@ -17,4 +17,6 @@ public abstract class Item {
     public boolean isEquippable() {
         return isEquippable;
     }
+
+    public abstract void consume(Player player);
 }

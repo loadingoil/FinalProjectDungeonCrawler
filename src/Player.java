@@ -125,4 +125,17 @@ public class Player extends Entity {
         }
         return total;
     }
+
+    /**
+     * Heals the player by the given amount, without exceeding maxHealth.
+     *
+     * @param amount the number of HP to restore
+     */
+    public void heal(int amount) {
+        // Increase health, but cap at maxHealth
+        this.health = Math.min(this.maxHealth, this.health + amount);
+        System.out.println(name + " heals for " + amount + " HP (now "
+                + this.health + "/" + this.maxHealth + ").");
+    }
+
 }

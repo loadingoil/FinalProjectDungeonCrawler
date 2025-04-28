@@ -65,6 +65,7 @@ public class Equipment extends Item {
         return speedBonus;
     }
 
+    // I don't remember why this is here but there's an error if it isn't so I'll just make it do nothing and live with it
     @Override
     public void consume(Player player) {
 
