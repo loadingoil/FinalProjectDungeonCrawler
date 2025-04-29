@@ -152,7 +152,7 @@ public class DungeonMaster {
     public void startNewFloor(int floorNumber) {
         currentFloor       = new Floor(floorNumber);
         currentFloorNumber = floorNumber;
-        System.out.println("\nWelcome to Floor " + floorNumber + ".");
+        System.out.println("\n== Welcome to Floor " + floorNumber + " ==");
 
         currentFloor.generateRoomsForFloor();
         // No immediate room handling here, moveToNextRoom will fetch and process Room 1
@@ -166,12 +166,15 @@ public class DungeonMaster {
     public void moveToNextRoom() {
         System.out.println("\n== Moving to next room ==");
         System.out.println("Current Floor: " + currentFloorNumber);
+        System.out.println("Score: " + score);
 
         // 1) Get (and remove) the next room from the floor’s queue
         Room next = currentFloor.nextRoom();
         if (next == null) {
             // All rooms on this floor have been cleared
             System.out.println("All rooms cleared on Floor " + currentFloorNumber + ".");
+            score += 1000;
+            System.out.println("Score: " + score);
             startNewFloor(currentFloorNumber + 1);
             return;
         }
@@ -205,6 +208,7 @@ public class DungeonMaster {
         } else if (room instanceof NeutralRoom) {
             handleNeutralRoom((NeutralRoom) room);
         }
+        score += 100;
         // no empty‐room branch needed
     }
 
@@ -269,12 +273,17 @@ public class DungeonMaster {
             switch (playerChoice) {
                 case 1:
                     if (player.speed > enemy.speed) {
+                        System.out.println(player.name + "'s speed is higher, so they go first.");
                         playerTurn = true;
                     } else if (player.speed == enemy.speed) {
                         Random randForTurn = new Random();
+                        System.out.println(enemy.name + "'s speed is higher, so they go first.");
                         int randTurn = randForTurn.nextInt(2) + 1;
                         if (randTurn == 1) {
+                            System.out.println(player.name + "'s speed is higher, so they go first.");
                             playerTurn = true;
+                        } else {
+                            System.out.println(enemy.name + "'s speed is higher, so they go first.");
                         }
                     }
                     if (playerTurn) {
@@ -308,6 +317,8 @@ public class DungeonMaster {
                             itemSlot = scan.nextInt();
                             if (itemSlot >= 1 && itemSlot <= player.inventory.size()) {
                                 validSlot = true;
+                                player.takeDamage(enemy.getAttack());
+                                System.out.println(enemy.name + " attacks " + player.name + ", doing " + enemy.getAttack() + " damage!");
                             } else {
                                 System.out.println("Invalid slot number. Try again:");
                             }
@@ -329,7 +340,7 @@ public class DungeonMaster {
             System.out.println("You were defeated by " + enemy.getName() + "...");
             // ← only this line changed:
             System.out.println("You made it to Room "
-                    + currentFloor.getRoomIndex()
+                    + (currentFloor.getRoomIndex() - 1)
                     + " of Floor "
                     + currentFloorNumber
                     + ".");
