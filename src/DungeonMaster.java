@@ -177,10 +177,10 @@ public class DungeonMaster {
         }
         currentRoom = next;
 
-        // 2) Announce the room using the Floor’s room index
+        // 2) Announce the room using the Floor’s room index (adjusted by +1 for human-readable format)
         System.out.println(
                 "You enter Room "
-                        + currentFloor.getRoomIndex()
+                        + (currentFloor.getRoomIndex() - 1)  // << FIXED HERE
                         + " of Floor "
                         + currentFloorNumber
                         + "."
@@ -196,6 +196,7 @@ public class DungeonMaster {
             System.exit(0);
         }
     }
+
 
 
     private void handleRoom(Room room) {
