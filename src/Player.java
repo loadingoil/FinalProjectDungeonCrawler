@@ -156,7 +156,7 @@ public class Player extends Entity {
             sb.setLength(sb.length() - 2);
             sb.append("]");
         } else {
-            sb.append("[Empty]");
+            sb.append("Empty]");
         }
 
         return sb.toString();
