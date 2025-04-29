@@ -36,7 +36,7 @@ public abstract class Neutral extends Entity {
      */
     public void giveItem(Player player, Item item) {
         System.out.println(name + " offers you a " + item.getName() + ".");
-        System.out.println("They say it is: \"" + item.description + "\"");
+        System.out.println("Description: " + item.description);
         System.out.println("Enter 1 to accept\nEnter 2 to decline");
 
         int choice = getUserChoice(1, 2);
