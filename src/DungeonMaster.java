@@ -136,7 +136,7 @@ public class DungeonMaster {
      * Displays the current score to the player.
      */
     public static void presentScore() {
-        System.out.println("Your current score: " + score);
+        System.out.println("Your score: " + score);
     }
 
     /**
@@ -171,3 +171,5 @@ public class DungeonMaster {
         neutral.interact(player);
     }
 }
+
+// handleNone (then nextRoom ends it)
