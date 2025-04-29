@@ -144,28 +144,39 @@ public class DungeonMaster {
     public void moveToNextRoom() {
         System.out.println("== Moving to next room ==");
         System.out.println("Current floor: " + currentFloorNumber);
-        System.out.println("Current room number: " + roomNumber);
+        System.out.println("Current room: " + currentFloor.getRoomIndex() + " of Floor " + currentFloorNumber);
 
-        Room next = currentFloor.nextRoom();
-        if (next == null) {
-            // All real rooms done: advance or end
-            if (currentFloor.isCleared()) {
-                System.out.println("All rooms cleared on Floor " + currentFloorNumber + ".");
-                startNewFloor(currentFloorNumber + 1);
-            } else {
-                System.out.println("Game Over!");
-                presentScore();
-                System.exit(0);
-            }
+        // handle the current room (combat or interaction)
+        if (currentRoom instanceof HostileRoom) {
+            handleHostileRoom((HostileRoom) currentRoom);
+        } else if (currentRoom instanceof NeutralRoom) {
+            handleNeutralRoom((NeutralRoom) currentRoom);
+        }
+
+        // AFTER handling the room, check for player death first...
+        if (!player.isAlive()) {
+            System.out.println("\nGame Over!");
+            presentScore();
+            System.exit(0);
+        }
+
+        // then check if the floor is fully cleared...
+        if (currentFloor.isCleared()) {
+            System.out.println("\nAll rooms cleared on Floor " + currentFloorNumber + ".");
+            startNewFloor(currentFloorNumber + 1);
             return;
         }
 
+        // otherwise, move on to the next room...
+        Room next = currentFloor.nextRoom();
         currentRoom = next;
-        roomNumber++;
-        System.out.println("\nYou are in Room " + roomNumber + " of Floor " + currentFloorNumber + ".");
-
-        handleRoom(currentRoom);
+        System.out.println("\nYou are in Room "
+                + currentFloor.getRoomIndex()
+                + " of Floor "
+                + currentFloorNumber
+                + ".");
     }
+
 
     private void handleRoom(Room room) {
         if (room instanceof HostileRoom) {

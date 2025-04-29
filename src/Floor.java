@@ -8,6 +8,9 @@ public class Floor {
     private final int floorNumber;
     private static final Random randRoom = new Random();
 
+    // Track which room index the player is on (1–5)
+    private int currentRoomIndex = 1;
+
     public Floor(int floorNumber) {
         this.floorNumber = floorNumber;
         this.floorRooms = new LinkedList<>();
@@ -25,17 +28,19 @@ public class Floor {
     }
 
     /**
-     * Adds a room to the floor.
+     * Adds a room to the floor, choosing hostile or neutral at random.
      */
     public void addRoom() {
         int randRoomResult = randRoom.nextInt(10);  // values: 0–9
         Room roomToAdd;
+
         if (randRoomResult <= 5) {
             roomToAdd = new HostileRoom(floorNumber);
         } else {
             roomToAdd = new NeutralRoom(floorNumber);
         }
 
+        // If for some reason that room ended up empty, re-roll once
         if (roomToAdd.getEntities().isEmpty()) {
             randRoomResult = randRoom.nextInt(2);
             if (randRoomResult == 0) {
@@ -49,50 +54,49 @@ public class Floor {
     }
 
     /**
-     * Removes a room from the floor.
-     * @param room The room to remove.
-     */
-    public void removeRoom(Room room) {
-        floorRooms.remove(room);
-    }
-
-    /**
-     * Checks if all rooms on the floor have been cleared.
-     * A room is considered cleared if it has no entities.
-     * @return true if all rooms are cleared, false otherwise.
-     */
-    public boolean isCleared() {
-        for (Room room : floorRooms) {
-            if (!room.getEntities().isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Moves the player to the next room in the dungeon.
-     * @return The next room.
+     * Moves to and returns the next room in the queue.
+     * Returns null when no rooms remain.
+     * UPDATED to increment currentRoomIndex correctly.
      */
     public Room nextRoom() {
-        floorRooms.removeFirst(); // remove current room
-
         if (floorRooms.isEmpty()) {
-            return null; // no more rooms left
+            return null;
         }
-
-        return floorRooms.getFirst(); // return next room
+        Room next = floorRooms.removeFirst();
+        currentRoomIndex++;
+        return next;
     }
 
+    /**
+     * Returns the number of rooms on this floor.
+     */
     public LinkedList<Room> getRooms() {
         return floorRooms;
     }
 
+    /**
+     * Peeks at the current room without removing it.
+     */
     public Room getCurrentRoom() {
         return floorRooms.getFirst();
     }
 
+    /**
+     * @return this floor's number (1, 2, 3, …).
+     */
     public int getFloorNumber() {
         return floorNumber;
+    }
+
+    /**
+     * Accessor for the player's current room index (1–5) on this floor.
+     */
+    public int getRoomIndex() {
+        return currentRoomIndex;
+    }
+
+
+    public boolean isCleared() {
+        return floorRooms.isEmpty();
     }
 }
