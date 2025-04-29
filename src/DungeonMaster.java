@@ -151,15 +151,15 @@ public class DungeonMaster {
     public void startNewFloor(int floorNumber) {
         currentFloor = new Floor(floorNumber);
         currentFloorNumber = floorNumber;
-        roomCount = 0;
+        roomNumber = 1;
         System.out.println("Welcome to Floor " + floorNumber + ".");
-        currentFloor.generateRoomsForFloor();
-        currentRoom = currentFloor.nextRoom();
 
-        if (currentRoom == null) {
-            // all rooms cleared, let the next call handle floor transition
-            return;
-        }
+        // Generate rooms and begin at the first
+        currentFloor.generateRoomsForFloor();
+        currentRoom = currentFloor.getCurrentRoom();
+        System.out.println("You are in Room " + currentRoom.getRoomNumber() + " of Floor " + currentFloorNumber + ".");
+
+        handleRoom(currentRoom);
     }
 
     /**
@@ -168,31 +168,46 @@ public class DungeonMaster {
     public void moveToNextRoom() {
         System.out.println("== Moving to next room ==");
         System.out.println("Current floor: " + currentFloorNumber);
-        System.out.println("Current room number: " + roomNumber);
+        System.out.println("Current room: " + currentFloor.getRoomIndex() + " of Floor " + currentFloorNumber);
 
-        if (currentFloor.isCleared()) {
-            System.out.println("Congratulations! You have cleared all rooms on this floor.");
-            currentFloorNumber++;
-            roomNumber = 1;
-            startNewFloor(currentFloorNumber);
-            return;
-        }
-
-        currentRoom = currentFloor.nextRoom();
-
-        System.out.println("\nYou are in Room " + roomNumber + " of Floor " + currentFloorNumber + ".");
-
-        // Handle the room
+        // handle the current room (combat or interaction)
         if (currentRoom instanceof HostileRoom) {
             handleHostileRoom((HostileRoom) currentRoom);
         } else if (currentRoom instanceof NeutralRoom) {
             handleNeutralRoom((NeutralRoom) currentRoom);
-        } else {
-            System.out.println("You enter an empty room.");
         }
 
-        // Increment room number after handling it
-        roomNumber++;
+        // AFTER handling the room, check for player death first...
+        if (!player.isAlive()) {
+            System.out.println("\nGame Over!");
+            presentScore();
+            System.exit(0);
+        }
+
+        // then check if the floor is fully cleared...
+        if (currentFloor.isCleared()) {
+            System.out.println("\nAll rooms cleared on Floor " + currentFloorNumber + ".");
+            startNewFloor(currentFloorNumber + 1);
+            return;
+        }
+
+        // otherwise, move on to the next room...
+        Room next = currentFloor.nextRoom();
+        currentRoom = next;
+        System.out.println("\nYou are in Room "
+                + currentFloor.getRoomIndex()
+                + " of Floor "
+                + currentFloorNumber
+                + ".");
+    }
+
+
+    private void handleRoom(Room room) {
+        if (room instanceof HostileRoom) {
+            handleHostileRoom((HostileRoom) room);
+        } else if (room instanceof NeutralRoom) {
+            handleNeutralRoom((NeutralRoom) room);
+        } // no empty-room branch
     }
 
     /**
