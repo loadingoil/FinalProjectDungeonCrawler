@@ -9,7 +9,7 @@ public class Zombie extends Hostile {
     private static final int DIFFICULTY    =  1;
 
     public Zombie(int roomCount) {
-        super(DIFFICULTY);
+        super("Zombie", DIFFICULTY);
         scaleStats(roomCount);
     }
 

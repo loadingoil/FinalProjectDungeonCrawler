@@ -9,7 +9,7 @@ public class Orc extends Hostile {
     private static final int DIFFICULTY    =  2;
 
     public Orc(int roomCount) {
-        super(DIFFICULTY);
+        super("Orc", DIFFICULTY);
         scaleStats(roomCount);
     }
 

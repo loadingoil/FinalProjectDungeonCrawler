@@ -33,4 +33,12 @@ public abstract class Entity {
     public String getName() {
         return name;
     }
+
+    public boolean isAlive() { return health > 0; }
+
+    public int getAttack() { return attack; }
+
+    public int getDefense() { return defense; }
+
+    public int getSpeed() { return speed; }
 }

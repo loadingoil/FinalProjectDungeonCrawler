@@ -13,7 +13,7 @@ public class Goblin extends Hostile {
      * @param roomCount how many rooms the player has cleared so far
      */
     public Goblin(int roomCount) {
-        super(DIFFICULTY);
+        super("Goblin", DIFFICULTY);
         scaleStats(roomCount);
     }
 

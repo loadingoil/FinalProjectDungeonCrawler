@@ -5,15 +5,15 @@ import java.util.ArrayList;
  * Manages inventory, equipment, and stat calculations.
  */
 public class Player extends Entity {
-    private ArrayList<Item> inventory;
+    protected ArrayList<Item> inventory;
     private Item[] equippedItems;
     private int statPoints;
 
     // Base stats for equipment reset
-    private int baseHealth;
-    private int baseAttack;
-    private int baseDefense;
-    private int baseSpeed;
+    private int baseHealth = 100;
+    private int baseAttack = 10;
+    private int baseDefense = 20;
+    private int baseSpeed = 20;
 
     /**
      * Constructs a new Player.
@@ -32,10 +32,10 @@ public class Player extends Entity {
      */
     public void allocateStats(int health, int attack, int defense, int speed) {
         setStats(health, attack, defense, speed);
-        this.baseHealth  = health;
-        this.baseAttack  = attack;
-        this.baseDefense = defense;
-        this.baseSpeed   = speed;
+        this.baseHealth  += health;
+        this.baseAttack  += attack;
+        this.baseDefense += defense;
+        this.baseSpeed   += speed;
     }
 
     /**
@@ -81,9 +81,13 @@ public class Player extends Entity {
     /**
      * Uses a consumable item from the inventory.
      */
-    public void useItem(Consumable item) {
-        if (inventory.remove(item)) {
+    public void useItem(Item item) {
+        if (!item.isEquippable() && inventory.remove(item)) {
             item.consume(this);
+        } else if (!item.isEquippable()) {
+            System.out.println(item.getName() + " cannot be used or consumed!");
+        } else {
+            System.out.println("Item not found.");
         }
     }
 
@@ -138,4 +142,23 @@ public class Player extends Entity {
                 + this.health + "/" + this.maxHealth + ").");
     }
 
+    public String inventoryToString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Inventory: ");
+
+        for (int i = 0; i < inventory.size(); i++) {
+            inventory.get(i).getName();
+            sb.append("[Slot ").append(i + 1).append(": ").append(inventory.get(i)).append(", ");
+        }
+
+        // Remove trailing comma and space, if present
+        if (!inventory.isEmpty()) {
+            sb.setLength(sb.length() - 2);
+            sb.append("]");
+        } else {
+            sb.append("[Empty]");
+        }
+
+        return sb.toString();
+    }
 }
