@@ -24,8 +24,8 @@ public class Apothecary extends Neutral {
     @Override
     public void interact(Player player) {
         randomTalk();
-        //Consumable potion = getRandomConsumable();
-        //giveItem(player, potion);
+        Consumable potion = getRandomConsumable();
+        giveItem(player, potion);
     }
 
     private void randomTalk() {
@@ -33,11 +33,13 @@ public class Apothecary extends Neutral {
         System.out.println("\"" + line + "\"");
     }
 
-//    private Consumable getRandomConsumable() {
-//        int roll = random.nextInt(3);
-//        switch (roll) {
-//            // To implement after consumables
-//
-//        }
-//    }
+    private Consumable getRandomConsumable() {
+        int roll = random.nextInt(3);
+        switch (roll) {
+            case 0: return new HealthPotion();
+            case 1: return new GreaterHealthPotion();
+            case 2: return new SuperiorHealthPotion();
+            default: return new HealthPotion();
+        }
+    }
 }
