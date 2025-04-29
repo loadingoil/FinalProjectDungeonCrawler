@@ -30,7 +30,7 @@ public class Floor {
     public void addRoom() {
         int randRoomResult = randRoom.nextInt(10);  // values: 0–9
         Room roomToAdd;
-        if (randRoomResult <= 7) {
+        if (randRoomResult <= 5) {
             roomToAdd = new HostileRoom(floorNumber);
         } else {
             roomToAdd = new NeutralRoom(floorNumber);

@@ -304,6 +304,7 @@ public class DungeonMaster {
      */
     public void handleInteraction(Player player, Neutral neutral) {
         System.out.println("You meet " + neutral.getName() + ". They seem friendly.");
+        neutral.talk();
         neutral.interact(player);;
     }
 
