@@ -13,11 +13,12 @@ public class NeutralRoom extends Room {
 
     // Generates a random neutral entity based on the room number
     private Neutral generateNeutral() {
-        int randomNumber = randNeutral.nextInt(2);  // Random number to choose between different hostiles
+        int randomNumber = randNeutral.nextInt(3);  // Random number to choose between different hostiles
 
         return switch (randomNumber) {
             case 0 -> new DeadAdventurer();
             case 1 -> new Apothecary();
+            case 2 -> new MadDwarf();
             default -> throw new IllegalStateException("Error: chooseNeutral failed with number " + randomNumber);
         };
     }

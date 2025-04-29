@@ -1,5 +1,7 @@
 import java.util.Scanner;
 
+// HANDLE INPUT MISMATCHES
+
 public class Main {
     public static void main(String[] args) {
         DungeonMaster dungeonMaster = new DungeonMaster();

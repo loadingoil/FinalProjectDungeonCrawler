@@ -144,11 +144,11 @@ public class Player extends Entity {
 
     public String inventoryToString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Inventory: ");
+        sb.append("Inventory: [");
 
         for (int i = 0; i < inventory.size(); i++) {
             inventory.get(i).getName();
-            sb.append("[Slot ").append(i + 1).append(": ").append(inventory.get(i)).append(", ");
+            sb.append("Slot ").append(i + 1).append(": ").append(inventory.get(i)).append(", ");
         }
 
         // Remove trailing comma and space, if present
