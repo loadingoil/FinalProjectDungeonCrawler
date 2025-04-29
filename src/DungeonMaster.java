@@ -250,7 +250,7 @@ public class DungeonMaster {
 
             // Keep prompting until a valid choice (1 or 2) is made
             while (playerChoice != 1 && playerChoice != 2) {
-                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use Inventory Items");
+                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use or Equip Inventory Items");
                 System.out.println(player.inventoryToString());
 
                 if (scan.hasNextInt()) {
@@ -264,32 +264,23 @@ public class DungeonMaster {
                 }
             }
 
-            boolean playerTurn = false;
-
             switch (playerChoice) {
                 case 1:
-                    if (player.speed > enemy.speed) {
-                        playerTurn = true;
-                    } else if (player.speed == enemy.speed) {
-                        Random randForTurn = new Random();
-                        int randTurn = randForTurn.nextInt(2) + 1;
-                        if (randTurn == 1) {
-                            playerTurn = true;
-                        }
-                    }
+                    boolean playerTurn = (player.speed > enemy.speed)
+                            || (player.speed == enemy.speed && new Random().nextBoolean());
                     if (playerTurn) {
                         enemy.takeDamage(player.getAttack());
-                        System.out.println("You attack " + enemy.name + ", doing " + player.getAttack() + " damage!");
+                        System.out.println("You attack " + enemy.getName() + ", doing " + player.getAttack() + " damage!");
                         if (enemy.isAlive()) {
                             player.takeDamage(enemy.getAttack());
-                            System.out.println(enemy.name + " attacks " + player.name + ", doing " + enemy.getAttack() + " damage!");
+                            System.out.println(enemy.getName() + " attacks you, doing " + enemy.getAttack() + " damage!");
                         }
                     } else {
                         player.takeDamage(enemy.getAttack());
-                        System.out.println(enemy.name + " attacks " + player.name + ", doing " + enemy.getAttack() + " damage!");
+                        System.out.println(enemy.getName() + " attacks you, doing " + enemy.getAttack() + " damage!");
                         if (player.isAlive()) {
                             enemy.takeDamage(player.getAttack());
-                            System.out.println("You attack " + enemy.name + ", doing " + player.getAttack() + " damage!");
+                            System.out.println("You attack " + enemy.getName() + ", doing " + player.getAttack() + " damage!");
                         }
                     }
                     System.out.println(player.name + " HP: " + player.health);
@@ -297,12 +288,12 @@ public class DungeonMaster {
                     break;
 
                 case 2:
+                    // updated to allow equip and reapply stats
                     System.out.println(player.inventoryToString());
-                    System.out.println("Enter the slot number of the item you wish to use:");
+                    System.out.println("Enter the slot number of the item you wish to use or equip:");
 
                     int itemSlot = -1;
                     boolean validSlot = false;
-
                     while (!validSlot) {
                         if (scan.hasNextInt()) {
                             itemSlot = scan.nextInt();
@@ -313,12 +304,14 @@ public class DungeonMaster {
                             }
                         } else {
                             System.out.println("Please enter a valid number:");
-                            scan.next(); // consume invalid input
+                            scan.next();
                         }
                     }
 
                     Item itemToUse = player.inventory.get(itemSlot - 1);
                     player.useItem(itemToUse);
+                    // NEW: recalculate stats so newly-equipped gear takes effect immediately
+                    player.applyEquipmentStats();
                     break;
             }
         }
@@ -327,7 +320,6 @@ public class DungeonMaster {
             System.out.println("You have defeated " + enemy.getName() + "!\n");
         } else {
             System.out.println("You were defeated by " + enemy.getName() + "...");
-            // ← only this line changed:
             System.out.println("You made it to Room "
                     + currentFloor.getRoomIndex()
                     + " of Floor "

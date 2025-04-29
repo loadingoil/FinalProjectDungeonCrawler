@@ -84,12 +84,17 @@ public class Player extends Entity {
     public void useItem(Item item) {
         if (!item.isEquippable() && inventory.remove(item)) {
             item.consume(this);
-        } else if (!item.isEquippable()) {
-            System.out.println(item.getName() + " cannot be used or consumed!");
+        } else if (item.isEquippable()) {
+            if (equipItem(item)) {
+                System.out.println(item.getName() + " equipped!");
+            } else {
+                System.out.println("No free slot to equip " + item.getName());
+            }
         } else {
-            System.out.println("Item not found.");
+            System.out.println(item.getName() + " cannot be used or consumed!");
         }
     }
+
 
     /**
      * Resets stats to base and reapplies equipment bonuses.
