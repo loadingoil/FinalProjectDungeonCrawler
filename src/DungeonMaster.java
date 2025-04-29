@@ -1,3 +1,4 @@
+import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -6,19 +7,33 @@ import java.util.Scanner;
  */
 public class DungeonMaster {
     private static int score;
+    private int currentFloorIndex;
     private int roomCount;
     private Player player;
     private Room currentRoom;
     private Floor currentFloor;
     private int currentFloorNumber;
+    Scanner scan = new Scanner(System.in);
+    private List<Floor> floors;
+    private int roomNumber = 1;
+
+    public DungeonMaster(List<Floor> floors, Player player) {
+        this.floors = floors;
+        this.currentFloorIndex = 0;
+        this.player = player;
+    }
+
+    public DungeonMaster() {
+
+    }
 
     /**
      * Creates a new player character.
+     *
      * @param name The name of the player.
      * @return The newly created player.
      */
     public Player createCharacter(String name) {
-        Scanner scan = new Scanner(System.in);
         boolean legal = false;
 
         System.out.println("Enter a name for your character: ");
@@ -28,6 +43,7 @@ public class DungeonMaster {
         int health = 0, attack = 0, defense = 0, speed = 0;
 
         System.out.println("You have " + totalPoints + " points to distribute among your stats (Health, Attack, Defense, Speed).");
+        System.out.println("Base Stats: [Health: 100, Attack: 10, Defense: 20, Speed: 20]");
 
         while (totalPoints > 0) {
             while (!legal) {
@@ -47,7 +63,7 @@ public class DungeonMaster {
 
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
-                System.out.print("Allocate points to Attack: ");
+                System.out.print("\nAllocate points to Attack: ");
                 attack = scan.nextInt();
                 if (attack > totalPoints) {
                     System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
@@ -62,7 +78,7 @@ public class DungeonMaster {
 
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
-                System.out.print("Allocate points to Defense: ");
+                System.out.print("\nAllocate points to Defense: ");
                 defense = scan.nextInt();
                 if (defense > totalPoints) {
                     System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
@@ -77,7 +93,7 @@ public class DungeonMaster {
 
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
-                System.out.print("Allocate points to Speed: ");
+                System.out.print("\nAllocate points to Speed: ");
                 speed = scan.nextInt();
                 if (speed > totalPoints) {
                     System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
@@ -97,9 +113,11 @@ public class DungeonMaster {
         }
 
         // Create the player with the allocated stats
-        Player player = new Player(name, totalPoints);
-        player.allocateStats(health, attack, defense, speed);
-        System.out.println("Character created: " + name + "\nStats: [Health: " + health + ", Attack: " + attack + ", Defense: " + defense + ", Speed: " + speed + "]");
+        player = new Player(name, totalPoints);
+
+        //TEMPORARY HIGH HEALTH FOR TESTING -- FIX AFTER!!!!!
+        player.allocateStats(10000000+health, 10+attack, 20+defense, 20+speed);
+        System.out.println("\nCharacter created: " + player.getName() + "\nStats: [Health: " + player.getHealth() + ", Attack: " + player.getAttack() + ", Defense: " + player.getDefense() + ", Speed: " + player.getSpeed() + "]");
         return player;
     }
 
@@ -112,25 +130,67 @@ public class DungeonMaster {
         roomCount = 0;
         System.out.println("Welcome to Floor " + floorNumber + ".");
         currentFloor.generateRoomsForFloor();
+        currentRoom = currentFloor.nextRoom();
+
+        if (currentRoom == null) {
+            // all rooms cleared, let the next call handle floor transition
+            return;
+        }
     }
 
     /**
-     * Advances the game by one turn, handling combat and interactions.
+     * Moves the player to the next room and handles interactions or combat.
      */
-//    public void nextTurn() {
-//        if (currentRoom == null) {
-//            nextRoom();
-//        }
-//
-//        Entity entity = currentRoom.getEntity();
-//        if (entity instanceof Hostile) {
-//            handleBattle(player, (Hostile) entity);
-//        } else if (entity instanceof Neutral) {
-//            handleInteraction(player, (Neutral) entity);
-//        } else {
-//            System.out.println("The room is empty. Moving on...");
-//        }
-//    }
+    public void moveToNextRoom() {
+        System.out.println("== Moving to next room ==");
+        System.out.println("Current floor: " + currentFloorNumber);
+        System.out.println("Current room number: " + roomNumber);
+
+        if (currentFloor.isCleared()) {
+            System.out.println("Congratulations! You have cleared all rooms on this floor.");
+            currentFloorNumber++;
+            roomNumber = 1;
+            startNewFloor(currentFloorNumber);
+            return;
+        }
+
+        currentRoom = currentFloor.nextRoom();
+
+        System.out.println("\nYou are in Room " + roomNumber + " of Floor " + currentFloorNumber + ".");
+
+        // Handle the room
+        if (currentRoom instanceof HostileRoom) {
+            handleHostileRoom((HostileRoom) currentRoom);
+        } else if (currentRoom instanceof NeutralRoom) {
+            handleNeutralRoom((NeutralRoom) currentRoom);
+        } else {
+            System.out.println("You enter an empty room.");
+        }
+
+        // Increment room number after handling it
+        roomNumber++;
+    }
+
+    /**
+     * Handles interactions with a hostile room.
+     */
+    public void handleHostileRoom(HostileRoom room) {
+        Entity entity = room.getEntity();
+        if (entity instanceof Hostile) {
+            System.out.println("You enter a hostile room! Prepare for battle.");
+            handleBattle(player, (Hostile) entity);
+        }
+    }
+
+    /**
+     * Handles interactions with a neutral room.
+     */
+    public void handleNeutralRoom(NeutralRoom room) {
+        Entity entity = room.getEntity();
+        if (entity instanceof Neutral) {
+            handleInteraction(player, (Neutral) entity);
+        }
+    }
 
     /**
      * Displays the current score to the player.
@@ -141,34 +201,126 @@ public class DungeonMaster {
 
     /**
      * Handles the battle between the player and a hostile enemy.
+     *
      * @param player The player character.
-     * @param enemy The hostile enemy.
+     * @param enemy  The hostile enemy.
      */
     public void handleBattle(Player player, Hostile enemy) {
         System.out.println("A battle begins against " + enemy.getName() + "!");
+        System.out.println(player.name + " HP: " + player.health);
+        System.out.println(enemy.name + " HP: " + enemy.health);
+
         while (player.isAlive() && enemy.isAlive()) {
-            enemy.takeDamage(player.calculateTotalAttack());
-            if (enemy.isAlive()) {
-                player.takeDamage(enemy.getAttack());
+            int playerChoice = 0;
+
+            // Keep prompting until a valid choice (1 or 2) is made
+            while (playerChoice != 1 && playerChoice != 2) {
+                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use Inventory Items");
+                System.out.println(player.inventoryToString());
+
+                if (scan.hasNextInt()) {
+                    playerChoice = scan.nextInt();
+                    if (playerChoice != 1 && playerChoice != 2) {
+                        System.out.println("Invalid choice. Please enter 1 or 2.");
+                    }
+                } else {
+                    System.out.println("Please enter a number.");
+                    scan.next();
+                }
+            }
+
+            boolean playerTurn = false;
+
+            switch (playerChoice) {
+                case 1:
+                    if (player.speed > enemy.speed) {
+                        playerTurn = true;
+                    } else if (player.speed == enemy.speed) {
+                        Random randForTurn = new Random();
+                        int randTurn = randForTurn.nextInt(2) + 1;
+                        if (randTurn == 1) {
+                            playerTurn = true;
+                        }
+                    }
+                    if (playerTurn) {
+                        enemy.takeDamage(player.getAttack());
+                        System.out.println("You attack " + enemy.name + ", doing " + player.getAttack() + " damage!");
+                        if (enemy.isAlive()) {
+                            player.takeDamage(enemy.getAttack());
+                            System.out.println(enemy.name + " attacks " + player.name + ", doing " + enemy.getAttack() + " damage!");
+                        }
+                    } else {
+                        player.takeDamage(enemy.getAttack());
+                        System.out.println(enemy.name + " attacks " + player.name + ", doing " + enemy.getAttack() + " damage!");
+                        if (player.isAlive()) {
+                            enemy.takeDamage(player.getAttack());
+                            System.out.println("You attack " + enemy.name + ", doing " + player.getAttack() + " damage!");
+                        }
+                    }
+                    System.out.println(player.name + " HP: " + player.health);
+                    System.out.println(enemy.name + " HP: " + enemy.health);
+                    break;
+
+                case 2:
+                    System.out.println(player.inventoryToString());
+                    System.out.println("Enter the slot number of the item you wish to use:");
+
+                    int itemSlot = -1;
+                    boolean validSlot = false;
+
+                    while (!validSlot) {
+                        if (scan.hasNextInt()) {
+                            itemSlot = scan.nextInt();
+                            if (itemSlot >= 1 && itemSlot <= player.inventory.size()) {
+                                validSlot = true;
+                            } else {
+                                System.out.println("Invalid slot number. Try again:");
+                            }
+                        } else {
+                            System.out.println("Please enter a valid number:");
+                            scan.next(); // consume invalid input
+                        }
+                    }
+
+                    Item itemToUse = player.inventory.get(itemSlot - 1);
+                    player.useItem(itemToUse);
+                    break;
             }
         }
 
         if (player.isAlive()) {
-            System.out.println("You defeated " + enemy.getName() + "!");
-            score += 100;
+            System.out.println("You have defeated " + enemy.getName() + "!\n");;
         } else {
-            System.out.println("You have been defeated...");
+            System.out.println("You were defeated by " + enemy.getName() + "...");
+            System.out.println("You made it to Room " + roomNumber + " of Floor " + currentFloorNumber + ".");
         }
     }
 
     /**
      * Handles the interaction between the player and a neutral entity.
-     * @param player The player character.
+     *
+     * @param player  The player character.
      * @param neutral The neutral entity.
      */
     public void handleInteraction(Player player, Neutral neutral) {
         System.out.println("You meet " + neutral.getName() + ". They seem friendly.");
-        neutral.interact(player);
+        neutral.interact(player);;
+    }
+
+    public Floor getCurrentFloor() {
+        return currentFloor;
+    }
+
+    public Room getCurrentRoom() {
+        return currentRoom;
+    }
+
+    public int getFloorNum() {
+        return currentFloorNumber;
+    }
+
+    public int getRoomNum() {
+        return roomNumber;
     }
 }
 

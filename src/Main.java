@@ -8,24 +8,42 @@ public class Main {
         int playerInput = 0;
 
         int floorNum = 1;
-        int roomNum = 1;
+        int roomNum = 0;
 
-        //Create a new character
+        // Create a new character
         Player player = dungeonMaster.createCharacter("");
 
-        System.out.println("Welcome to the Dungeon!");
+        System.out.println("\nWelcome to the Dungeon!");
 
+        // Wait for the user to start the journey
         while (playerInput != 1) {
             System.out.println("Enter 1 to start your journey.");
             playerInput = inputScan.nextInt();
         }
 
+        // Start the game loop
         while (player.isAlive()) {
+            // Start a new floor
             dungeonMaster.startNewFloor(floorNum);
-            System.out.println("You are in Room " + roomNum + ".");
+
+            // Loop through rooms on the current floor
+            while (!dungeonMaster.getCurrentFloor().isCleared() && player.isAlive()) {
+                Room currentRoom = dungeonMaster.getCurrentRoom();
+                roomNum = currentRoom.getRoomNumber();
+                //System.out.println("\nYou are in Room " + dungeonMaster.getRoomNum() + ".");
+
+                // Handle room interactions (combat, neutral, empty, etc.)
+                dungeonMaster.moveToNextRoom();
+
+                // If all rooms on the floor are cleared, break out of the loop and go to next floor
+                if (dungeonMaster.getCurrentFloor().isCleared()) {
+                    System.out.println("\nAll rooms cleared on Floor " + dungeonMaster.getFloorNum() + ".");
+                    floorNum++;
+                }
+            }
         }
 
-        System.out.println("Game Over!");
+        System.out.println("\nGame Over!");
         DungeonMaster.presentScore();
     }
 }

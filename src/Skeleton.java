@@ -9,7 +9,7 @@ public class Skeleton extends Hostile {
     private static final int DIFFICULTY    =  1;
 
     public Skeleton(int roomCount) {
-        super(DIFFICULTY);
+        super("Skeleton", DIFFICULTY);
         scaleStats(roomCount);
     }
 

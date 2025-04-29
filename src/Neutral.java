@@ -1,5 +1,6 @@
 public abstract class Neutral extends Entity {
     protected String dialogue;
+    protected boolean doneInteraction = false;
 
     public Neutral(String name, String dialogue) {
         this.name = name;
@@ -35,5 +36,6 @@ public abstract class Neutral extends Entity {
         } else {
             System.out.println(name + " tries to give you an item, but your inventory is full.");
         }
+        doneInteraction = true;
     }
 }

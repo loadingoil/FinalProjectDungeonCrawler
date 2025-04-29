@@ -4,7 +4,7 @@
 public abstract class Hostile extends Entity {
     private final int difficultyLevel;
 
-    protected Hostile(int difficultyLevel) {
+    protected Hostile(String name, int difficultyLevel) {
         this.name = name;
         this.difficultyLevel = difficultyLevel;
     }

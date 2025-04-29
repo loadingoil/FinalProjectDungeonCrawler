@@ -4,8 +4,9 @@ import java.util.*;
  * Represents a floor in the dungeon, containing a set of rooms.
  */
 public class Floor {
-    private LinkedList<Room> floorRooms;
-    private int floorNumber;
+    private final LinkedList<Room> floorRooms;
+    private final int floorNumber;
+    private static final Random randRoom = new Random();
 
     public Floor(int floorNumber) {
         this.floorNumber = floorNumber;
@@ -18,24 +19,32 @@ public class Floor {
      */
     public void generateRoomsForFloor() {
         for (int i = 0; i < 5; i++) {
-
+            addRoom();
         }
         System.out.println("There are five rooms on this floor!");
     }
 
     /**
      * Adds a room to the floor.
-     * @param room The room to add.
      */
-    public void addRoom(Room room) {
-        Random randRoom = new Random();
-        int randRoomResult = randRoom.nextInt(10);
+    public void addRoom() {
+        int randRoomResult = randRoom.nextInt(10);  // values: 0–9
         Room roomToAdd;
         if (randRoomResult <= 7) {
             roomToAdd = new HostileRoom(floorNumber);
         } else {
             roomToAdd = new NeutralRoom(floorNumber);
         }
+
+        if (roomToAdd.getEntities().isEmpty()) {
+            randRoomResult = randRoom.nextInt(2);
+            if (randRoomResult == 0) {
+                roomToAdd = new HostileRoom(floorNumber);
+            } else {
+                roomToAdd = new NeutralRoom(floorNumber);
+            }
+        }
+
         floorRooms.add(roomToAdd);
     }
 
@@ -66,8 +75,13 @@ public class Floor {
      * @return The next room.
      */
     public Room nextRoom() {
-        floorRooms.removeFirst();
-        return floorRooms.getFirst();
+        floorRooms.removeFirst(); // remove current room
+
+        if (floorRooms.isEmpty()) {
+            return null; // no more rooms left
+        }
+
+        return floorRooms.getFirst(); // return next room
     }
 
     public LinkedList<Room> getRooms() {
