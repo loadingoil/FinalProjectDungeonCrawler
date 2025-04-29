@@ -139,7 +139,7 @@ public class DungeonMaster {
         player = new Player(name, totalPoints);
 
         //TEMPORARY HIGH HEALTH FOR TESTING -- FIX AFTER!!!!!
-        player.allocateStats(10000000 + health, 10 + attack, 20 + defense, 20 + speed);
+        player.allocateStats(100 + health, 10 + attack, 20 + defense, 20 + speed);
         System.out.println("\nCharacter created: " + player.getName() + "\nStats: [Health: " + player.getHealth() + ", Attack: " + player.getAttack() + ", Defense: " + player.getDefense() + ", Speed: " + player.getSpeed() + "]");
         return player;
     }
@@ -165,7 +165,7 @@ public class DungeonMaster {
      */
     public void moveToNextRoom() {
         System.out.println("\n== Moving to next room ==");
-        System.out.println("Current floor: " + currentFloorNumber);
+        System.out.println("Current Floor: " + currentFloorNumber);
 
         // 1) Get (and remove) the next room from the floor’s queue
         Room next = currentFloor.nextRoom();

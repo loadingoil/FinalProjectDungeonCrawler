@@ -147,18 +147,18 @@ public class Player extends Entity {
         sb.append("Inventory: [");
 
         for (int i = 0; i < inventory.size(); i++) {
-            inventory.get(i).getName();
-            sb.append("Slot ").append(i + 1).append(": ").append(inventory.get(i)).append(", ");
+            sb.append("Slot ").append(i + 1)
+                    .append(": ").append(inventory.get(i).getName())
+                    .append(", ");
         }
 
-        // Remove trailing comma and space, if present
         if (!inventory.isEmpty()) {
-            sb.setLength(sb.length() - 2);
-            sb.append("]");
+            sb.setLength(sb.length() - 2); // remove trailing comma and space
         } else {
-            sb.append("Empty]");
+            sb.append("Empty");
         }
 
+        sb.append("]");
         return sb.toString();
     }
 }

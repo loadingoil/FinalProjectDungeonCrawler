@@ -44,7 +44,7 @@ public abstract class Neutral extends Entity {
         if (choice == 1) {
             if (player.addItem(item)) {
                 System.out.println(name + " gives you " + item.getName() + "!");
-                player.inventoryToString();
+                System.out.println(player.inventoryToString());
             } else {
                 handleFullInventory(player, item);
             }
@@ -116,7 +116,7 @@ public abstract class Neutral extends Entity {
         }
 
         Item discarded = player.inventory.get(slot - 1);
-        player.useItem(discarded); // Assuming this removes the item
+        player.useItem(discarded);
         player.addItem(newItem);
 
         System.out.println("You discarded " + discarded.getName() + " and accepted the " + newItem.getName() + ".");
