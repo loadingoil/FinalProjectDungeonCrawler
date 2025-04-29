@@ -1,6 +1,6 @@
 import java.util.Scanner;
 
-// HANDLE INPUT MISMATCHES
+// HANDLE INPUT MISMATCHES (ALSO IN DM)
 
 public class Main {
     public static void main(String[] args) {
@@ -20,7 +20,12 @@ public class Main {
         // Wait for the user to start the journey
         while (playerInput != 1) {
             System.out.println("Enter 1 to start your journey.");
-            playerInput = inputScan.nextInt();
+            if (inputScan.hasNextInt()) {
+                playerInput = inputScan.nextInt();
+            } else {
+                System.out.println("Please enter 1 to start.");
+                inputScan.next();
+            }
         }
 
         // Start the game loop

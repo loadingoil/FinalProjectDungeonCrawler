@@ -35,6 +35,7 @@ public class DungeonMaster {
      */
     public Player createCharacter(String name) {
         boolean legal = false;
+        boolean hasBeenSet = false;
 
         System.out.println("Enter a name for your character: ");
         name = scan.nextLine();
@@ -49,13 +50,19 @@ public class DungeonMaster {
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
                 System.out.print("Allocate points to Health: ");
-                health = scan.nextInt();
-                if (health > totalPoints) {
-                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                    health = 0;
+                if (scan.hasNextInt()) {
+                    int input = scan.nextInt();
+                    if (input > totalPoints) {
+                        System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                        health = 0;
+                    } else {
+                        health = input;
+                        legal = true;
+                        totalPoints -= health;
+                    }
                 } else {
-                    legal = true;
-                    totalPoints -= health;
+                    System.out.println("Please enter an integer.");
+                    scan.next();
                 }
             }
 
@@ -63,14 +70,20 @@ public class DungeonMaster {
 
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
-                System.out.print("\nAllocate points to Attack: ");
-                attack = scan.nextInt();
-                if (attack > totalPoints) {
-                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                    attack = 0;
+                System.out.print("Allocate points to Attack: ");
+                if (scan.hasNextInt()) {
+                    int input = scan.nextInt();
+                    if (input > totalPoints) {
+                        System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                        attack = 0;
+                    } else {
+                        attack = input;
+                        legal = true;
+                        totalPoints -= attack;
+                    }
                 } else {
-                    legal = true;
-                    totalPoints -= attack;
+                    System.out.println("Please enter an integer.");
+                    scan.next();
                 }
             }
 
@@ -78,14 +91,20 @@ public class DungeonMaster {
 
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
-                System.out.print("\nAllocate points to Defense: ");
-                defense = scan.nextInt();
-                if (defense > totalPoints) {
-                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                    defense = 0;
+                System.out.print("Allocate points to Defense: ");
+                if (scan.hasNextInt()) {
+                    int input = scan.nextInt();
+                    if (input > totalPoints) {
+                        System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                        defense = 0;
+                    } else {
+                        defense = input;
+                        legal = true;
+                        totalPoints -= defense;
+                    }
                 } else {
-                    legal = true;
-                    totalPoints -= defense;
+                    System.out.println("Please enter an integer.");
+                    scan.next();
                 }
             }
 
@@ -93,21 +112,26 @@ public class DungeonMaster {
 
             while (!legal) {
                 System.out.println("Points remaining: " + totalPoints);
-                System.out.print("\nAllocate points to Speed: ");
-                speed = scan.nextInt();
-                if (speed > totalPoints) {
-                    System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
-                    speed = 0;
+                System.out.print("Allocate points to Speed: ");
+                if (scan.hasNextInt()) {
+                    int input = scan.nextInt();
+                    if (input > totalPoints) {
+                        System.out.println("You can't allocate more than " + totalPoints + " points. Try again.");
+                        speed = 0;
+                    } else {
+                        speed = input;
+                        legal = true;
+                        totalPoints -= speed;
+                    }
                 } else {
-                    legal = true;
-                    totalPoints -= speed;
+                    System.out.println("Please enter an integer.");
+                    scan.next();
                 }
             }
-
-            legal = false;
 
             if (totalPoints > 0) {
                 System.out.println("You didn't spend all your points. Restarting allocation.");
+                legal = false;
                 totalPoints = 20;
             }
         }
@@ -324,5 +348,3 @@ public class DungeonMaster {
         return roomNumber;
     }
 }
-
-// handleNone (then nextRoom ends it)
