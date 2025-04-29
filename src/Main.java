@@ -1,16 +1,11 @@
 import java.util.Scanner;
 
-// HANDLE INPUT MISMATCHES (ALSO IN DM)
-
 public class Main {
     public static void main(String[] args) {
         DungeonMaster dungeonMaster = new DungeonMaster();
-        boolean start = false;
         Scanner inputScan = new Scanner(System.in);
         int playerInput = 0;
-
         int floorNum = 1;
-        int roomNum = 0;
 
         // Create a new character
         Player player = dungeonMaster.createCharacter("");
@@ -24,7 +19,7 @@ public class Main {
                 playerInput = inputScan.nextInt();
             } else {
                 System.out.println("Please enter 1 to start.");
-                inputScan.next();
+                inputScan.next(); // consume invalid input
             }
         }
 
@@ -33,20 +28,14 @@ public class Main {
             // Start a new floor
             dungeonMaster.startNewFloor(floorNum);
 
-            // Loop through rooms on the current floor
+            // Move through all rooms on the current floor
             while (!dungeonMaster.getCurrentFloor().isCleared() && player.isAlive()) {
-                Room currentRoom = dungeonMaster.getCurrentRoom();
-                roomNum = currentRoom.getRoomNumber();
-                //System.out.println("\nYou are in Room " + dungeonMaster.getRoomNum() + ".");
+                dungeonMaster.moveToNextRoom(); // This both advances and handles the room
+            }
 
-                // Handle room interactions (combat, neutral, empty, etc.)
-                dungeonMaster.moveToNextRoom();
-
-                // If all rooms on the floor are cleared, break out of the loop and go to next floor
-                if (dungeonMaster.getCurrentFloor().isCleared()) {
-                    System.out.println("\nAll rooms cleared on Floor " + dungeonMaster.getFloorNum() + ".");
-                    floorNum++;
-                }
+            if (player.isAlive()) {
+                System.out.println("\nAll rooms cleared on Floor " + dungeonMaster.getFloorNum() + ".");
+                floorNum++;
             }
         }
 

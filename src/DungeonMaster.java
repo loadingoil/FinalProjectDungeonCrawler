@@ -15,7 +15,6 @@ public class DungeonMaster {
     private int currentFloorNumber;
     Scanner scan = new Scanner(System.in);
     private List<Floor> floors;
-    private int roomNumber = 1;
 
     public DungeonMaster(List<Floor> floors, Player player) {
         this.floors = floors;
@@ -140,65 +139,62 @@ public class DungeonMaster {
         player = new Player(name, totalPoints);
 
         //TEMPORARY HIGH HEALTH FOR TESTING -- FIX AFTER!!!!!
-        player.allocateStats(10000000+health, 10+attack, 20+defense, 20+speed);
+        player.allocateStats(10000000 + health, 10 + attack, 20 + defense, 20 + speed);
         System.out.println("\nCharacter created: " + player.getName() + "\nStats: [Health: " + player.getHealth() + ", Attack: " + player.getAttack() + ", Defense: " + player.getDefense() + ", Speed: " + player.getSpeed() + "]");
         return player;
     }
 
     /**
-     * Starts a new floor with a given floor number.
+     * Prepares a new floor but does NOT handle any room yet.
+     *
+     * @param floorNumber the number of the floor to start
      */
     public void startNewFloor(int floorNumber) {
-        currentFloor = new Floor(floorNumber);
+        currentFloor       = new Floor(floorNumber);
         currentFloorNumber = floorNumber;
-        roomNumber = 1;
-        System.out.println("Welcome to Floor " + floorNumber + ".");
+        System.out.println("\nWelcome to Floor " + floorNumber + ".");
 
-        // Generate rooms and begin at the first
         currentFloor.generateRoomsForFloor();
-        currentRoom = currentFloor.getCurrentRoom();
-        System.out.println("You are in Room " + currentRoom.getRoomNumber() + " of Floor " + currentFloorNumber + ".");
-
-        handleRoom(currentRoom);
+        // No immediate room handling here, moveToNextRoom will fetch and process Room 1
     }
 
     /**
-     * Moves the player to the next room and handles interactions or combat.
+     * Advances to the next room (or the first room on a new floor),
+     * announces it, handles combat/interaction once, and then checks
+     * for player death or floor completion.
      */
     public void moveToNextRoom() {
-        System.out.println("== Moving to next room ==");
+        System.out.println("\n== Moving to next room ==");
         System.out.println("Current floor: " + currentFloorNumber);
-        System.out.println("Current room: " + currentFloor.getRoomIndex() + " of Floor " + currentFloorNumber);
 
-        // handle the current room (combat or interaction)
-        if (currentRoom instanceof HostileRoom) {
-            handleHostileRoom((HostileRoom) currentRoom);
-        } else if (currentRoom instanceof NeutralRoom) {
-            handleNeutralRoom((NeutralRoom) currentRoom);
+        // 1) Get (and remove) the next room from the floor’s queue
+        Room next = currentFloor.nextRoom();
+        if (next == null) {
+            // All rooms on this floor have been cleared
+            System.out.println("All rooms cleared on Floor " + currentFloorNumber + ".");
+            startNewFloor(currentFloorNumber + 1);
+            return;
         }
+        currentRoom = next;
 
-        // AFTER handling the room, check for player death first...
+        // 2) Announce the room using the Floor’s room index
+        System.out.println(
+                "You enter Room "
+                        + currentFloor.getRoomIndex()
+                        + " of Floor "
+                        + currentFloorNumber
+                        + "."
+        );
+
+        // 3) Handle exactly one interaction/combat per call
+        handleRoom(currentRoom);
+
+        // 4) If the player was killed during that interaction, end the game
         if (!player.isAlive()) {
             System.out.println("\nGame Over!");
             presentScore();
             System.exit(0);
         }
-
-        // then check if the floor is fully cleared...
-        if (currentFloor.isCleared()) {
-            System.out.println("\nAll rooms cleared on Floor " + currentFloorNumber + ".");
-            startNewFloor(currentFloorNumber + 1);
-            return;
-        }
-
-        // otherwise, move on to the next room...
-        Room next = currentFloor.nextRoom();
-        currentRoom = next;
-        System.out.println("\nYou are in Room "
-                + currentFloor.getRoomIndex()
-                + " of Floor "
-                + currentFloorNumber
-                + ".");
     }
 
 
@@ -207,18 +203,17 @@ public class DungeonMaster {
             handleHostileRoom((HostileRoom) room);
         } else if (room instanceof NeutralRoom) {
             handleNeutralRoom((NeutralRoom) room);
-        } // no empty-room branch
+        }
+        // no empty‐room branch needed
     }
 
     /**
      * Handles interactions with a hostile room.
      */
     public void handleHostileRoom(HostileRoom room) {
-        Entity entity = room.getEntity();
-        if (entity instanceof Hostile) {
-            System.out.println("You enter a hostile room! Prepare for battle.");
-            handleBattle(player, (Hostile) entity);
-        }
+        Hostile monster = (Hostile) room.getEntity();
+        System.out.println("You enter a hostile room! Prepare for battle.");
+        handleBattle(player, monster);
     }
 
     /**
@@ -328,10 +323,15 @@ public class DungeonMaster {
         }
 
         if (player.isAlive()) {
-            System.out.println("You have defeated " + enemy.getName() + "!\n");;
+            System.out.println("You have defeated " + enemy.getName() + "!\n");
         } else {
             System.out.println("You were defeated by " + enemy.getName() + "...");
-            System.out.println("You made it to Room " + roomNumber + " of Floor " + currentFloorNumber + ".");
+            // ← only this line changed:
+            System.out.println("You made it to Room "
+                    + currentFloor.getRoomIndex()
+                    + " of Floor "
+                    + currentFloorNumber
+                    + ".");
         }
     }
 
@@ -344,7 +344,8 @@ public class DungeonMaster {
     public void handleInteraction(Player player, Neutral neutral) {
         System.out.println("You meet " + neutral.getName() + ". They seem friendly.");
         neutral.talk();
-        neutral.interact(player);;
+        neutral.interact(player);
+        ;
     }
 
     public Floor getCurrentFloor() {
@@ -357,9 +358,5 @@ public class DungeonMaster {
 
     public int getFloorNum() {
         return currentFloorNumber;
-    }
-
-    public int getRoomNum() {
-        return roomNumber;
     }
 }
