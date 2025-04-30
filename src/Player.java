@@ -1,7 +1,4 @@
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Represents the player character.
@@ -18,7 +15,7 @@ public class Player extends Entity {
     private static final int MAX_INVENTORY = 10;
 
     protected ArrayList<Item> inventory;
-    private Map<Item.EquipmentSlot, Equipment> equippedItems;
+    private Item[] equippedItems;
     private int statPoints;
 
     // These start at the defaults, and will be bumped by allocateStats(...)
@@ -41,8 +38,7 @@ public class Player extends Entity {
         this.name = name;
         this.statPoints = statPoints;
         this.inventory = new ArrayList<>();
-        this.equippedItems = new EnumMap<>(Item.EquipmentSlot.class);
-
+        this.equippedItems = new Item[4];
         // Initialize current stats to the default bases
         setStats(baseHealth, baseAttack, baseDefense, baseSpeed);
     }
@@ -90,28 +86,30 @@ public class Player extends Entity {
      * @return true if equipped successfully, false otherwise
      */
     public boolean equipItem(Item item) {
-        if (item instanceof Equipment equipment && inventory.remove(item)) {
-            Item.EquipmentSlot slot = equipment.getSlot();
-            if (!equippedItems.containsKey(slot)) {
-                equippedItems.put(slot, equipment);
-                return true;
-            } else {
-                // Slot occupied, put item back
-                inventory.add(item);
+        if (item.isEquippable() && inventory.remove(item)) {
+            for (int i = 0; i < equippedItems.length; i++) {
+                if (equippedItems[i] == null) {
+                    equippedItems[i] = item;
+                    return true;
+                }
             }
+            // no free slot: put it back
+            inventory.add(item);
         }
         return false;
     }
 
     /**
-     * Unequips the item from the specified equipment slot and adds it back to the inventory.
+     * Unequips an item at a specific slot index.
      *
-     * @param slot the equipment slot to unequip (e.g. HEAD, BODY, WEAPON, etc.)
+     * @param slotIndex index 0–3 of the slot to clear
      */
-    public void unequipSlot(Item.EquipmentSlot slot) {
-        Equipment removed = equippedItems.remove(slot);
-        if (removed != null) {
-            inventory.add(removed);
+    public void unequipItem(int slotIndex) {
+        if (slotIndex >= 0
+                && slotIndex < equippedItems.length
+                && equippedItems[slotIndex] != null) {
+            inventory.add(equippedItems[slotIndex]);
+            equippedItems[slotIndex] = null;
         }
     }
 
@@ -153,11 +151,14 @@ public class Player extends Entity {
         int bonusDefense = 0;
         int bonusSpeed = 0;
 
-        for (Equipment eq : equippedItems.values()) {
-            bonusHealth += eq.getHealthBonus();
-            bonusAttack += eq.getAttackBonus();
-            bonusDefense += eq.getDefenseBonus();
-            bonusSpeed += eq.getSpeedBonus();
+        for (Item item : equippedItems) {
+            if (item instanceof Equipment) {
+                Equipment eq = (Equipment) item;
+                bonusHealth += eq.getHealthBonus();
+                bonusAttack += eq.getAttackBonus();
+                bonusDefense += eq.getDefenseBonus();
+                bonusSpeed += eq.getSpeedBonus();
+            }
         }
 
         // Apply bonuses on top of base stats
@@ -176,8 +177,10 @@ public class Player extends Entity {
      */
     public int calculateTotalDefense() {
         int total = this.defense;
-        for (Equipment eq : equippedItems.values()) {
-            total += eq.getDefenseBonus();
+        for (Item item : equippedItems) {
+            if (item instanceof Equipment) {
+                total += ((Equipment) item).getDefenseBonus();
+            }
         }
         return total;
     }
@@ -215,39 +218,6 @@ public class Player extends Entity {
         }
 
         sb.append("]");
-        return sb.toString();
-    }
-
-    public Map<Item.EquipmentSlot, Item> getEquippedItems() {
-        // Create a map for the equipped items, mapping slots to the item in that slot
-        Map<Item.EquipmentSlot, Item> equippedItemsMap = new HashMap<>();
-
-        // Fill the map with the current equipped items
-        for (Map.Entry<Item.EquipmentSlot, Equipment> entry : equippedItems.entrySet()) {
-            equippedItemsMap.put(entry.getKey(), entry.getValue());
-        }
-
-        return equippedItemsMap;
-    }
-
-    /**
-     * Returns a string representation of the equipped items.
-     *
-     * @return formatted string of equipped items
-     */
-    public String equippedItemsToString() {
-        Map<Item.EquipmentSlot, Item> equippedItemsMap = getEquippedItems();
-        StringBuilder sb = new StringBuilder();
-        sb.append("Equipped Items:\n");
-
-        if (equippedItemsMap.isEmpty()) {
-            sb.append("No items equipped.\n");
-        } else {
-            for (Map.Entry<Item.EquipmentSlot, Item> entry : equippedItemsMap.entrySet()) {
-                sb.append(entry.getKey().name()).append(": ").append(entry.getValue().getName()).append("\n");
-            }
-        }
-
         return sb.toString();
     }
 }
