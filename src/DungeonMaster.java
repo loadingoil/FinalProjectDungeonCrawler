@@ -221,7 +221,7 @@ public class DungeonMaster {
      * Displays the current score to the player.
      */
     public static void presentScore() {
-        System.out.println("Score: [" + (score+((currentFloorNumber-1)*1000)) + "]");
+        System.out.println("[Score: " + (score+((currentFloorNumber-1)*1000)) + "]");
     }
 
     /**
