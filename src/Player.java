@@ -5,6 +5,8 @@ import java.util.ArrayList;
  * Manages inventory, equipment, and stat calculations.
  */
 public class Player extends Entity {
+    private static final int MAX_INVENTORY = 10;
+
     protected ArrayList<Item> inventory;
     private Item[] equippedItems;
     private int statPoints;
@@ -17,7 +19,8 @@ public class Player extends Entity {
 
     /**
      * Constructs a new Player.
-     * @param name the player's name
+     *
+     * @param name       the player's name
      * @param statPoints the points available for initial stat allocation
      */
     public Player(String name, int statPoints) {
@@ -28,30 +31,23 @@ public class Player extends Entity {
     }
 
     /**
-     * Allocates starting stats and records base stats for later equipment calculations.
-     */
-    public void allocateStats(int health, int attack, int defense, int speed) {
-        setStats(health, attack, defense, speed);
-        this.baseHealth  += health;
-        this.baseAttack  += attack;
-        this.baseDefense += defense;
-        this.baseSpeed   += speed;
-    }
-
-    /**
-     * Adds an item to the inventory if there is space.
-     * @return true if successful
+     * Adds an item to the inventory if there is room (max 10 items).
+     *
+     * @return true if successful, false if inventory is full
      */
     public boolean addItem(Item item) {
-        if (inventory.size() < 10) {
+        if (inventory.size() < MAX_INVENTORY) {
             inventory.add(item);
             return true;
         }
+        System.out.println("Cannot add " + item.getName() + ": inventory is full ("
+                + MAX_INVENTORY + " items).");
         return false;
     }
 
     /**
      * Equips an item if it is equippable and a slot is available.
+     *
      * @return true if successful
      */
     public boolean equipItem(Item item) {
@@ -62,7 +58,7 @@ public class Player extends Entity {
                     return true;
                 }
             }
-            // if no free slot, return it to inventory
+            // no free slot: put it back
             inventory.add(item);
         }
         return false;
@@ -72,64 +68,80 @@ public class Player extends Entity {
      * Unequips an item at a specific slot index.
      */
     public void unequipItem(int slotIndex) {
-        if (slotIndex >= 0 && slotIndex < equippedItems.length && equippedItems[slotIndex] != null) {
+        if (slotIndex >= 0
+                && slotIndex < equippedItems.length
+                && equippedItems[slotIndex] != null) {
             inventory.add(equippedItems[slotIndex]);
             equippedItems[slotIndex] = null;
         }
     }
 
     /**
-     * Uses a consumable item from the inventory.
+     * Uses either a consumable or equipment from the inventory.
+     * Equipment is equipped (if a slot is free) and then stats are reapplied.
      */
     public void useItem(Item item) {
-        if (!item.isEquippable() && inventory.remove(item)) {
-            item.consume(this);
-        } else if (item.isEquippable()) {
+        if (item.isEquippable()) {
+            // Try to equip
             if (equipItem(item)) {
                 System.out.println(item.getName() + " equipped!");
+                applyEquipmentStats();
             } else {
                 System.out.println("No free slot to equip " + item.getName());
             }
         } else {
-            System.out.println(item.getName() + " cannot be used or consumed!");
+            // Try to consume as a consumable
+            if (inventory.remove(item)) {
+                item.consume(this);
+            } else {
+                System.out.println(item.getName() + " cannot be used or consumed!");
+            }
         }
     }
-
 
     /**
      * Resets stats to base and reapplies equipment bonuses.
      */
     public void applyEquipmentStats() {
+        // Reset to base
         setStats(baseHealth, baseAttack, baseDefense, baseSpeed);
 
-        int bonusHealth = 0, bonusAttack = 0, bonusDefense = 0, bonusSpeed = 0;
+        // Sum up bonuses
+        int bonusHealth = 0;
+        int bonusAttack = 0;
+        int bonusDefense = 0;
+        int bonusSpeed = 0;
+
         for (Item item : equippedItems) {
             if (item instanceof Equipment) {
                 Equipment eq = (Equipment) item;
-                bonusHealth  += eq.getHealthBonus();
-                bonusAttack  += eq.getAttackBonus();
+                bonusHealth += eq.getHealthBonus();
+                bonusAttack += eq.getAttackBonus();
                 bonusDefense += eq.getDefenseBonus();
-                bonusSpeed   += eq.getSpeedBonus();
+                bonusSpeed += eq.getSpeedBonus();
             }
         }
 
+        // Apply bonuses on top of base
+        // (setStats sets maxHealth, attack, defense, speed)
         setStats(
-                maxHealth + bonusHealth,
-                attack    + bonusAttack,
-                defense   + bonusDefense,
-                speed     + bonusSpeed
+                baseHealth + bonusHealth,
+                baseAttack + bonusAttack,
+                baseDefense + bonusDefense,
+                baseSpeed + bonusSpeed
         );
     }
 
     /**
      * Calculates the total defense including equipment bonuses.
+     *
      * @return total defense value
      */
     public int calculateTotalDefense() {
         int total = this.defense;
         for (Item item : equippedItems) {
             if (item instanceof Equipment) {
-                total += ((Equipment)item).getDefenseBonus();
+                total += ((Equipment) item).getDefenseBonus();
             }
         }
         return total;
@@ -141,12 +153,14 @@ public class Player extends Entity {
      * @param amount the number of HP to restore
      */
     public void heal(int amount) {
-        // Increase health, but cap at maxHealth
         this.health = Math.min(this.maxHealth, this.health + amount);
-        System.out.println(name + " heals for " + amount + " HP (now "
-                + this.health + "/" + this.maxHealth + ").");
+        System.out.println(name + " heals for " + amount +
+                " HP (now " + this.health + "/" + this.maxHealth + ").");
     }
 
+    /**
+     * Returns a string representation of the inventory slots.
+     */
     public String inventoryToString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Inventory: [");
@@ -158,7 +172,7 @@ public class Player extends Entity {
         }
 
         if (!inventory.isEmpty()) {
-            sb.setLength(sb.length() - 2); // remove trailing comma and space
+            sb.setLength(sb.length() - 2); // remove trailing comma + space
         } else {
             sb.append("Empty");
         }

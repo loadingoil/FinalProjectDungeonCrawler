@@ -138,9 +138,17 @@ public class DungeonMaster {
         // Create the player with the allocated stats
         player = new Player(name, totalPoints);
 
-        //TEMPORARY HIGH HEALTH FOR TESTING -- FIX AFTER!!!!!
-        player.allocateStats(100 + health, 10 + attack, 20 + defense, 20 + speed);
-        System.out.println("\nCharacter created: " + player.getName() + "\nStats: [Health: " + player.getHealth() + ", Attack: " + player.getAttack() + ", Defense: " + player.getDefense() + ", Speed: " + player.getSpeed() + "]");
+        // TEMPORARY HIGH HEALTH FOR TESTING -- FIX AFTER!!!!!
+        // Pass only the points they distributed, so defaults (100/10/20/20) remain correct:
+        player.setStats(health, attack, defense, speed);
+
+        System.out.println(
+                "\nCharacter created: " + player.getName() +
+                        "\nStats: [Health: "   + player.getHealth()   +
+                        ", Attack: "    + player.getAttack()   +
+                        ", Defense: "   + player.getDefense()  +
+                        ", Speed: "     + player.getSpeed()   + "]"
+        );
         return player;
     }
 
@@ -180,7 +188,7 @@ public class DungeonMaster {
         // 2) Announce the room using the Floor’s room index (adjusted by +1 for human-readable format)
         System.out.println(
                 "You enter Room "
-                        + (currentFloor.getRoomIndex() - 1)  // << FIXED HERE
+                        + (currentFloor.getRoomIndex() - 1)
                         + " of Floor "
                         + currentFloorNumber
                         + "."
@@ -197,15 +205,12 @@ public class DungeonMaster {
         }
     }
 
-
-
     private void handleRoom(Room room) {
         if (room instanceof HostileRoom) {
             handleHostileRoom((HostileRoom) room);
         } else if (room instanceof NeutralRoom) {
             handleNeutralRoom((NeutralRoom) room);
         }
-        // no empty‐room branch needed
     }
 
     /**
@@ -338,7 +343,6 @@ public class DungeonMaster {
         System.out.println("You meet " + neutral.getName() + ". They seem friendly.");
         neutral.talk();
         neutral.interact(player);
-        ;
     }
 
     public Floor getCurrentFloor() {
