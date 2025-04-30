@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Represents the player character.
@@ -75,7 +74,8 @@ public class Player extends Entity {
             inventory.add(item);
             return true;
         }
-        System.out.println("Cannot add " + item.getName() + ": inventory is full (" + MAX_INVENTORY + " items).");
+        System.out.println("Cannot add " + item.getName() +
+                ": inventory is full (" + MAX_INVENTORY + " items).");
         return false;
     }
 
@@ -105,7 +105,9 @@ public class Player extends Entity {
      * @param slotIndex index 0–3 of the slot to clear
      */
     public void unequipItem(int slotIndex) {
-        if (slotIndex >= 0 && slotIndex < equippedItems.length && equippedItems[slotIndex] != null) {
+        if (slotIndex >= 0
+                && slotIndex < equippedItems.length
+                && equippedItems[slotIndex] != null) {
             inventory.add(equippedItems[slotIndex]);
             equippedItems[slotIndex] = null;
         }
@@ -160,7 +162,12 @@ public class Player extends Entity {
         }
 
         // Apply bonuses on top of base stats
-        setStats(baseHealth + bonusHealth, baseAttack + bonusAttack, baseDefense + bonusDefense, baseSpeed + bonusSpeed);
+        setStats(
+                baseHealth + bonusHealth,
+                baseAttack + bonusAttack,
+                baseDefense + bonusDefense,
+                baseSpeed + bonusSpeed
+        );
     }
 
     /**
@@ -179,25 +186,14 @@ public class Player extends Entity {
     }
 
     /**
-     * Heals the player for a random amount between half the base
-     * and one-and-a-half times the base.
+     * Heals the player by the given amount, without exceeding maxHealth.
      *
-     * @param baseAmount the “nominal” heal amount (e.g. potion’s healAmount)
+     * @param amount the number of HP to restore
      */
-    public void heal(int baseAmount) {
-        // half the base, but at least 1
-        int minHeal = Math.max(1, baseAmount / 2);
-        // 1.5x the base
-        int maxHeal = baseAmount * 3 / 2;
-
-        // roll the actual heal
-        int actualHeal = ThreadLocalRandom.current().nextInt(minHeal, maxHeal + 1);
-
-        // apply it
-        this.health = Math.min(this.maxHealth, this.health + actualHeal);
-
-        // feedback
-        System.out.println(name + " heals for " + actualHeal + " HP (now " + this.health + "/" + this.maxHealth + ").");
+    public void heal(int amount) {
+        this.health = Math.min(this.maxHealth, this.health + amount);
+        System.out.println(name + " heals for " + amount +
+                " HP (now " + this.health + "/" + this.maxHealth + ").");
     }
 
     /**
@@ -210,7 +206,9 @@ public class Player extends Entity {
         sb.append("Inventory: [");
 
         for (int i = 0; i < inventory.size(); i++) {
-            sb.append("Slot ").append(i + 1).append(": ").append(inventory.get(i).getName()).append(", ");
+            sb.append("Slot ").append(i + 1)
+                    .append(": ").append(inventory.get(i).getName())
+                    .append(", ");
         }
 
         if (!inventory.isEmpty()) {

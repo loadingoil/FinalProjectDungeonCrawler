@@ -8,7 +8,7 @@ public class Equipment extends Item {
                      EquipmentSlot slot,
                      int healthBonus, int attackBonus,
                      int defenseBonus, int speedBonus) {
-        super(name, description, true, slot);
+        super(name, description, true, slot);  // Item stores the slot
         this.healthBonus = healthBonus;
         this.attackBonus = attackBonus;
         this.defenseBonus = defenseBonus;
@@ -44,11 +44,18 @@ public class Equipment extends Item {
     }
 
     /**
+     * Returns the equipment slot this item belongs to.
+     */
+    public EquipmentSlot getSlot() {
+        return super.getSlot();
+    }
+
+    /**
      * No-op override so Equipment can't be consumed.
      * Required by the Item base class.
      */
     @Override
     public void consume(Player player) {
-        // Intentionally left blank
+        // Equipment items are not consumable
     }
 }
