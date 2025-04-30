@@ -350,11 +350,10 @@ public class DungeonMaster {
                 }
 
             } else if (choice == 3) {  // Show Stats
-                System.out.println("\nCharacter stats:");
-                System.out.println("Health: " + player.getHealth());
-                System.out.println("Attack: " + player.getAttack());
-                System.out.println("Defense: " + player.getDefense());
-                System.out.println("Speed: " + player.getSpeed());
+                System.out.println("Stats: [Health: " + player.getHealth() +
+                        ", Attack: " + player.getAttack() +
+                        ", Defense: " + player.getDefense() +
+                        ", Speed: " + player.getSpeed() + "]");
             }
         }
 
