@@ -35,7 +35,7 @@ public abstract class Neutral extends Entity {
      * @param item the item to give
      */
     public void giveItem(Player player, Item item) {
-        System.out.println(name + " offers you a " + item.getName() + ".");
+        System.out.println(name + " offers you " + item.getName() + ".");
         System.out.println("Description: " + item.description);
         System.out.println("Enter 1 to accept\nEnter 2 to decline");
 
@@ -82,13 +82,17 @@ public abstract class Neutral extends Entity {
         System.out.println(name + " tries to give you the " + item.getName() + ", but your inventory is full.");
         System.out.println("Enter 1 to discard an item and accept the " + item.getName());
         System.out.println("Enter 2 to decline the " + item.getName());
+        System.out.println("Enter 0 to return to main options.");
 
-        int choice = getUserChoice(1, 2);
+        int choice = getUserChoice(0, 2);
 
         if (choice == 1) {
             discardAndReplaceItem(player, item);
-        } else {
+        } else if (choice == 2) {
             System.out.println("You politely decline the " + item.getName() + ".");
+        } else {
+            // Option 0: Return to main options
+            System.out.println("Returning to main options.");
         }
     }
 
@@ -98,12 +102,18 @@ public abstract class Neutral extends Entity {
     private void discardAndReplaceItem(Player player, Item newItem) {
         System.out.println("Your inventory:");
         player.inventoryToString();
-        System.out.println("Enter the slot number of the item you wish to discard:");
+        System.out.println("Enter the slot number of the item you wish to discard (Enter 0 to return to options):");
 
         int slot = -1;
         while (true) {
             if (takeItemScan.hasNextInt()) {
                 slot = takeItemScan.nextInt();
+
+                if (slot == 0) {
+                    System.out.println("Returning to main options.");
+                    return;  // Return to main options
+                }
+
                 if (slot >= 1 && slot <= player.inventory.size()) {
                     break;
                 } else {

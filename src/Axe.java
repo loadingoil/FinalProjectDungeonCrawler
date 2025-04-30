@@ -10,6 +10,7 @@ public class Axe extends Equipment {
     public Axe() {
         super("Axe",
                 "A heavy axe that deals massive damage but weighs you down.",
+                EquipmentSlot.WEAPON,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

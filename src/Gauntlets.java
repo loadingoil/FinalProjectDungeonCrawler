@@ -10,6 +10,7 @@ public class Gauntlets extends Equipment {
     public Gauntlets() {
         super("Gauntlets",
                 "Heavy metal gloves that increase defense at the cost of speed.",
+                EquipmentSlot.WEAPON,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

@@ -10,6 +10,7 @@ public class Bow extends Equipment {
     public Bow() {
         super("Bow",
                 "A wooden bow for attacking from a distance. Increases agility.",
+                EquipmentSlot.WEAPON,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

@@ -10,6 +10,7 @@ public class LeatherBoots extends Equipment {
     public LeatherBoots() {
         super("Leather Boots",
                 "Soft leather boots that allow for quick movement.",
+                EquipmentSlot.FEET,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

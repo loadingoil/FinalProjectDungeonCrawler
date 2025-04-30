@@ -10,6 +10,7 @@ public class ClothCap extends Equipment {
     public ClothCap() {
         super("Cloth Cap",
                 "A simple cloth cap, offers little protection but lets you move freely.",
+                EquipmentSlot.HEAD,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

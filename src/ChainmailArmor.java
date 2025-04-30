@@ -10,6 +10,7 @@ public class ChainmailArmor extends Equipment {
     public ChainmailArmor() {
         super("Chainmail Armor",
                 "A suit of interlocking metal rings, offers strong protection but hampers mobility.",
+                EquipmentSlot.BODY,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

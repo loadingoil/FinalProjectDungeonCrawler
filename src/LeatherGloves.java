@@ -10,6 +10,7 @@ public class LeatherGloves extends Equipment {
     public LeatherGloves() {
         super("Leather Gloves",
                 "Soft leather gloves that give a slight attack and speed boost.",
+                EquipmentSlot.GLOVES,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

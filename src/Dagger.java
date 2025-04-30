@@ -10,6 +10,7 @@ public class Dagger extends Equipment {
     public Dagger() {
         super("Dagger",
                 "A small, quick blade allowing for fast strikes.",
+                EquipmentSlot.WEAPON,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,
