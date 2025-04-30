@@ -34,12 +34,14 @@ public class MadDwarf extends Neutral {
     }
 
     private Equipment getRandomWeapon() {
-        int roll = random.nextInt(4);
+        int roll = random.nextInt(6);
         switch (roll) {
             case 0: return new Sword();
             case 1: return new Axe();
             case 2: return new Bow();
             case 3: return new Dagger();
+            case 4: return new WoodenShield();
+            case 5: return new SteelShield();
             default: return new Sword();
         }
     }

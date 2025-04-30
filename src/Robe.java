@@ -10,6 +10,7 @@ public class Robe extends Equipment {
     public Robe() {
         super("Robe",
                 "A lightweight robe that offers magical defense and slight health boost.",
+                EquipmentSlot.BODY,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

@@ -10,6 +10,7 @@ public class Sword extends Equipment {
     public Sword() {
         super("Sword",
                 "A sharp steel blade, reliable in most fights.",
+                EquipmentSlot.WEAPON,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

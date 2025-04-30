@@ -10,6 +10,7 @@ public class IronHelmet extends Equipment {
     public IronHelmet() {
         super("Iron Helmet",
                 "A heavy helmet made of iron, protects the head but slows you slightly.",
+                EquipmentSlot.HEAD,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

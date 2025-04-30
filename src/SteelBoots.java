@@ -10,6 +10,7 @@ public class SteelBoots extends Equipment {
     public SteelBoots() {
         super("Steel Boots",
                 "Heavy steel boots that increase defense but slow movement.",
+                EquipmentSlot.FEET,
                 HEALTH_BONUS,
                 ATTACK_BONUS,
                 DEFENSE_BONUS,

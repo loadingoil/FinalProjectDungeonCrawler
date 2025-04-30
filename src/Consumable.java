@@ -4,9 +4,7 @@
  */
 public abstract class Consumable extends Item {
     protected Consumable(String name, String description) {
-        this.name = name;
-        this.description = description;
-        this.isEquippable = false;
+        super(name, description, false, null); // Not equippable, so slot is null
     }
 
     /**
