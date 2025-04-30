@@ -244,89 +244,71 @@ public class DungeonMaster {
      */
     public void handleBattle(Player player, Hostile enemy) {
         System.out.println("A battle begins against " + enemy.getName() + "!");
-        System.out.println(player.name + " HP: " + player.health);
-        System.out.println(enemy.name + " HP: " + enemy.health);
-
         while (player.isAlive() && enemy.isAlive()) {
-            int playerChoice = 0;
-
-            // Keep prompting until a valid choice (1 or 2) is made
-            while (playerChoice != 1 && playerChoice != 2) {
-                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use or Equip Inventory Items");
-                System.out.println(player.inventoryToString());
-
+            int choice = 0;
+            while (choice != 1 && choice != 2) {
+                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use/Equip Item");
+                player.inventoryToString();
                 if (scan.hasNextInt()) {
-                    playerChoice = scan.nextInt();
-                    if (playerChoice != 1 && playerChoice != 2) {
-                        System.out.println("Invalid choice. Please enter 1 or 2.");
-                    }
+                    choice = scan.nextInt();
                 } else {
-                    System.out.println("Please enter a number.");
                     scan.next();
+                    continue;
                 }
             }
 
-            switch (playerChoice) {
-                case 1:
-                    boolean playerTurn = (player.speed > enemy.speed)
-                            || (player.speed == enemy.speed && new Random().nextBoolean());
-                    if (playerTurn) {
-                        enemy.takeDamage(player.getAttack());
-                        System.out.println("You attack " + enemy.getName() + ", doing " + player.getAttack() + " damage!");
-                        if (enemy.isAlive()) {
-                            player.takeDamage(enemy.getAttack());
-                            System.out.println(enemy.getName() + " attacks you, doing " + enemy.getAttack() + " damage!");
-                        }
-                    } else {
+            if (choice == 1) {
+                boolean playerTurn = (player.getSpeed() > enemy.getSpeed()) ||
+                        (player.getSpeed() == enemy.getSpeed() && new Random().nextBoolean());
+
+                if (playerTurn) {
+                    enemy.takeDamage(player.getAttack());
+                    System.out.println("You deal " + player.getAttack() + " damage to " + enemy.getName());
+                    if (enemy.isAlive()) {
                         player.takeDamage(enemy.getAttack());
-                        System.out.println(enemy.getName() + " attacks you, doing " + enemy.getAttack() + " damage!");
-                        if (player.isAlive()) {
-                            enemy.takeDamage(player.getAttack());
-                            System.out.println("You attack " + enemy.getName() + ", doing " + player.getAttack() + " damage!");
-                        }
+                        System.out.println(enemy.getName() + " hits you for " + enemy.getAttack() + " damage.");
                     }
-                    System.out.println(player.name + " HP: " + player.health);
-                    System.out.println(enemy.name + " HP: " + enemy.health);
-                    break;
-
-                case 2:
-                    // updated to allow equip and reapply stats
-                    System.out.println(player.inventoryToString());
-                    System.out.println("Enter the slot number of the item you wish to use or equip:");
-
-                    int itemSlot = -1;
-                    boolean validSlot = false;
-                    while (!validSlot) {
-                        if (scan.hasNextInt()) {
-                            itemSlot = scan.nextInt();
-                            if (itemSlot >= 1 && itemSlot <= player.inventory.size()) {
-                                validSlot = true;
-                            } else {
-                                System.out.println("Invalid slot number. Try again:");
-                            }
-                        } else {
-                            System.out.println("Please enter a valid number:");
-                            scan.next();
-                        }
+                } else {
+                    player.takeDamage(enemy.getAttack());
+                    System.out.println(enemy.getName() + " hits you for " + enemy.getAttack() + " damage.");
+                    if (player.isAlive()) {
+                        enemy.takeDamage(player.getAttack());
+                        System.out.println("You deal " + player.getAttack() + " damage to " + enemy.getName());
                     }
+                }
 
-                    Item itemToUse = player.inventory.get(itemSlot - 1);
-                    player.useItem(itemToUse);
-                    // NEW: recalculate stats so newly-equipped gear takes effect immediately
+                System.out.println(player.name + " HP: " + player.health);
+                System.out.println(enemy.name + " HP: " + enemy.health);
+
+            } else if (choice == 2) {
+                if (player.inventory.isEmpty()) {
+                    System.out.println("Inventory is empty.");
+                    continue;
+                }
+
+                System.out.println(player.inventoryToString());
+                System.out.print("Select item slot to use (0 to cancel): ");
+
+                int itemSlot = scan.nextInt();
+                if (itemSlot == 0) {
+                    continue;
+                }
+
+                if (itemSlot > 0 && itemSlot <= player.inventory.size()) {
+                    Item item = player.inventory.get(itemSlot - 1);
+                    player.useItem(item);
                     player.applyEquipmentStats();
-                    break;
+                } else {
+                    System.out.println("Invalid slot.");
+                }
             }
         }
 
         if (player.isAlive()) {
-            System.out.println("You have defeated " + enemy.getName() + "!\n");
+            System.out.println("You defeated " + enemy.getName() + "!");
         } else {
-            System.out.println("You were defeated by " + enemy.getName() + "...");
-            System.out.println("You made it to Room "
-                    + currentFloor.getRoomIndex()
-                    + " of Floor "
-                    + currentFloorNumber
-                    + ".");
+            System.out.println("You were slain by " + enemy.getName() + "...");
+            System.out.println("You made it to Room " + currentFloor.getRoomIndex() + " of Floor " + currentFloorNumber + ".");
         }
     }
 
