@@ -1,7 +1,4 @@
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Scanner;
+import java.util.*;
 
 /**
  * Manages the overall game, including room progression, player stats, and game state.
@@ -312,41 +309,39 @@ public class DungeonMaster {
                     }
 
                 } else if (subChoice == 2) {  // Unequip Item
-                    boolean hasEquippedItems = false;
-                    for (Map.Entry<Item.EquipmentSlot, Item> entry : player.getEquippedItems().entrySet()) {
-                        if (entry.getValue() != null) {
-                            hasEquippedItems = true;
-                            break;
-                        }
-                    }
-                    if (!hasEquippedItems) {
-                        System.out.println("No items are equipped.");
+                    Map<Item.EquipmentSlot, Item> equipped = player.getEquippedItems();
+
+                    // Check if anything is equipped
+                    if (equipped.isEmpty()) {
+                        System.out.println("No items are currently equipped.");
                         continue;
                     }
 
-                    System.out.println("Which slot to unequip?");
-                    for (Item.EquipmentSlot slot : Item.EquipmentSlot.values()) {
-                        System.out.println("- " + slot);
+                    // Show equipped items in a formatted block
+                    System.out.println(player.equippedToString());
+
+                    // Show unequip options by index
+                    List<Item.EquipmentSlot> equippedSlots = new ArrayList<>();
+                    int index = 1;
+                    for (Map.Entry<Item.EquipmentSlot, Item> entry : equipped.entrySet()) {
+                        System.out.println(index + ". " + entry.getValue().getName() + " (Slot: " + entry.getKey() + ")");
+                        equippedSlots.add(entry.getKey());
+                        index++;
                     }
+                    System.out.println("0. Cancel");
 
-                    scan.nextLine();  // Consume leftover newline
-                    System.out.print("Type the slot name (e.g., HEAD) or enter 0 to cancel: ");
-                    String input = scan.nextLine().trim().toUpperCase();
+                    System.out.print("Select the number of the item to unequip: ");
+                    int unequipChoice = scan.nextInt();
 
-                    if (input.equals("0")) {
-                        continue;  // Cancel unequip action
+                    if (unequipChoice == 0) {
+                        continue;
+                    } else if (unequipChoice > 0 && unequipChoice <= equippedSlots.size()) {
+                        Item.EquipmentSlot slotToUnequip = equippedSlots.get(unequipChoice - 1);
+                        player.unequipSlot(slotToUnequip);
+                        System.out.println("Unequipped item from slot: " + slotToUnequip);
+                    } else {
+                        System.out.println("Invalid selection.");
                     }
-
-                    try {
-                        Item.EquipmentSlot slot = Item.EquipmentSlot.valueOf(input);
-                        player.unequipSlot(slot);  // Unequip the item in that slot
-                        System.out.println("Unequipped item from " + slot + " slot.");
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Invalid slot name.");
-                    }
-
-                } else {
-                    System.out.println("Invalid option.");
                 }
 
             } else if (choice == 3) {  // Show Stats
