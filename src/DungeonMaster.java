@@ -137,17 +137,14 @@ public class DungeonMaster {
 
         // Create the player with the allocated stats
         player = new Player(name, totalPoints);
-
-        // TEMPORARY HIGH HEALTH FOR TESTING -- FIX AFTER!!!!!
-        // Pass only the points they distributed, so defaults (100/10/20/20) remain correct:
-        player.setStats(health, attack, defense, speed);
+        player.allocateStats(health, attack, defense, speed);
 
         System.out.println(
                 "\nCharacter created: " + player.getName() +
-                        "\nStats: [Health: "   + player.getHealth()   +
-                        ", Attack: "    + player.getAttack()   +
-                        ", Defense: "   + player.getDefense()  +
-                        ", Speed: "     + player.getSpeed()   + "]"
+                        "\nStats: [Health: " + player.getHealth() +
+                        ", Attack: " + player.getAttack() +
+                        ", Defense: " + player.getDefense() +
+                        ", Speed: " + player.getSpeed() + "]"
         );
         return player;
     }
@@ -158,7 +155,7 @@ public class DungeonMaster {
      * @param floorNumber the number of the floor to start
      */
     public void startNewFloor(int floorNumber) {
-        currentFloor       = new Floor(floorNumber);
+        currentFloor = new Floor(floorNumber);
         currentFloorNumber = floorNumber;
         System.out.println("\nWelcome to Floor " + floorNumber + ".");
 
