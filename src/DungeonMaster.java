@@ -9,7 +9,7 @@ public class DungeonMaster {
     private Player player;
     private Room currentRoom;
     private Floor currentFloor;
-    private int currentFloorNumber;
+    static protected int currentFloorNumber;
     Scanner scan = new Scanner(System.in);
     private List<Floor> floors;
 
@@ -149,6 +149,7 @@ public class DungeonMaster {
         currentFloor = new Floor(floorNumber);
         currentFloorNumber = floorNumber;
         System.out.println("\nWelcome to Floor " + floorNumber + ".");
+        presentScore();
 
         currentFloor.generateRoomsForFloor();
         // No immediate room handling here, moveToNextRoom will fetch and process Room 1
@@ -162,6 +163,7 @@ public class DungeonMaster {
     public void moveToNextRoom() {
         System.out.println("\n== Moving to next room ==");
         System.out.println("Current Floor: " + currentFloorNumber);
+        presentScore();
 
         // 1) Get (and remove) the next room from the floor’s queue
         Room next = currentFloor.nextRoom();
@@ -193,6 +195,7 @@ public class DungeonMaster {
         } else if (room instanceof NeutralRoom) {
             handleNeutralRoom((NeutralRoom) room);
         }
+        score+=100;
     }
 
     /**
@@ -218,7 +221,7 @@ public class DungeonMaster {
      * Displays the current score to the player.
      */
     public static void presentScore() {
-        System.out.println("Your score: " + score);
+        System.out.println("Score: [" + (score+((currentFloorNumber-1)*1000)) + "]");
     }
 
     /**
