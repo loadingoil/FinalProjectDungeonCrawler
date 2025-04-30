@@ -8,7 +8,6 @@ import java.util.Scanner;
 public class DungeonMaster {
     private static int score;
     private int currentFloorIndex;
-    private int roomCount;
     private Player player;
     private Room currentRoom;
     private Floor currentFloor;
@@ -246,8 +245,8 @@ public class DungeonMaster {
         System.out.println("A battle begins against " + enemy.getName() + "!");
         while (player.isAlive() && enemy.isAlive()) {
             int choice = 0;
-            while (choice != 1 && choice != 2) {
-                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use/Equip Item");
+            while (choice != 1 && choice != 2 && choice != 3) {
+                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use/Equip Item\nEnter 3 to See Stats");
                 System.out.println(player.inventoryToString());
                 if (scan.hasNextInt()) {
                     choice = scan.nextInt();
@@ -280,7 +279,7 @@ public class DungeonMaster {
                 System.out.println(player.name + " HP: " + player.health);
                 System.out.println(enemy.name + " HP: " + enemy.health);
 
-            } else if (choice == 2) {
+            } else if (choice == 2){
                 if (player.inventory.isEmpty()) {
                     System.out.println("Inventory is empty.");
                     continue;
@@ -301,6 +300,14 @@ public class DungeonMaster {
                 } else {
                     System.out.println("Invalid slot.");
                 }
+            } else {
+                System.out.println(
+                        "\nCharacter created: " + player.getName() +
+                                "\nStats: [Health: " + player.getHealth() +
+                                ", Attack: " + player.getAttack() +
+                                ", Defense: " + player.getDefense() +
+                                ", Speed: " + player.getSpeed() + "]"
+                );
             }
         }
 
