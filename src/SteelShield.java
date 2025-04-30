@@ -8,7 +8,7 @@ public class SteelShield extends Equipment {
     private static final int SPEED_BONUS   = 0;
 
     public SteelShield() {
-        super("Wooden Shield",
+        super("Steel Shield",
                 "A sturdy shield made of steel that provides reliable defense",
                 EquipmentSlot.SHIELD,
                 HEALTH_BONUS,

@@ -1,4 +1,5 @@
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -243,20 +244,25 @@ public class DungeonMaster {
      */
     public void handleBattle(Player player, Hostile enemy) {
         System.out.println("A battle begins against " + enemy.getName() + "!");
+
         while (player.isAlive() && enemy.isAlive()) {
             int choice = 0;
+
             while (choice != 1 && choice != 2 && choice != 3) {
-                System.out.println("\nEnter 1 to Attack\nEnter 2 to Use/Equip Item\nEnter 3 to See Stats");
-                System.out.println(player.inventoryToString());
+                System.out.println("\nEnter 1 to Attack");
+                System.out.println("Enter 2 to Use, Equip, or Unequip Item");
+                System.out.println("Enter 3 to See Your Stats");
+                System.out.println(player.inventoryToString());  // Display inventory
+
                 if (scan.hasNextInt()) {
                     choice = scan.nextInt();
                 } else {
-                    scan.next();
+                    scan.next();  // Consume invalid input
                     continue;
                 }
             }
 
-            if (choice == 1) {
+            if (choice == 1) {  // Attack action
                 boolean playerTurn = (player.getSpeed() > enemy.getSpeed()) ||
                         (player.getSpeed() == enemy.getSpeed() && new Random().nextBoolean());
 
@@ -276,38 +282,79 @@ public class DungeonMaster {
                     }
                 }
 
-                System.out.println(player.name + " HP: " + player.health);
-                System.out.println(enemy.name + " HP: " + enemy.health);
+                System.out.println(player.name + " HP: " + player.getHealth());
+                System.out.println(enemy.name + " HP: " + enemy.getHealth());
 
-            } else if (choice == 2){
-                if (player.inventory.isEmpty()) {
-                    System.out.println("Inventory is empty.");
-                    continue;
-                }
+            } else if (choice == 2) {  // Use/Equip or Unequip items
+                System.out.println("Enter 1 to Use/Equip an item from inventory");
+                System.out.println("Enter 2 to Unequip an item from equipment slots");
+                int subChoice = scan.nextInt();
 
-                System.out.println(player.inventoryToString());
-                System.out.print("Select item slot to use (0 to cancel): ");
+                if (subChoice == 1) {  // Use or Equip Item
+                    if (player.inventory.isEmpty()) {
+                        System.out.println("Inventory is empty.");
+                        continue;
+                    }
 
-                int itemSlot = scan.nextInt();
-                if (itemSlot == 0) {
-                    continue;
-                }
+                    System.out.println(player.inventoryToString());
+                    System.out.print("Select item slot to use (0 to cancel): ");
+                    int itemSlot = scan.nextInt();
+                    if (itemSlot == 0) {
+                        continue;  // Cancel action
+                    }
 
-                if (itemSlot > 0 && itemSlot <= player.inventory.size()) {
-                    Item item = player.inventory.get(itemSlot - 1);
-                    player.useItem(item);
-                    player.applyEquipmentStats();
+                    if (itemSlot > 0 && itemSlot <= player.inventory.size()) {
+                        Item item = player.inventory.get(itemSlot - 1);
+                        player.useItem(item);
+                        player.applyEquipmentStats();  // Apply new equipment bonuses
+                    } else {
+                        System.out.println("Invalid inventory slot.");
+                    }
+
+                } else if (subChoice == 2) {  // Unequip Item
+                    boolean hasEquippedItems = false;
+                    for (Map.Entry<Item.EquipmentSlot, Item> entry : player.getEquippedItems().entrySet()) {
+                        if (entry.getValue() != null) {
+                            hasEquippedItems = true;
+                            break;
+                        }
+                    }
+                    if (!hasEquippedItems) {
+                        System.out.println("No items are equipped.");
+                        continue;
+                    }
+
+                    System.out.println("Which slot to unequip?");
+                    for (Item.EquipmentSlot slot : Item.EquipmentSlot.values()) {
+                        System.out.println("- " + slot);
+                    }
+
+                    scan.nextLine();  // Consume leftover newline
+                    System.out.print("Type the slot name (e.g., HEAD) or enter 0 to cancel: ");
+                    String input = scan.nextLine().trim().toUpperCase();
+
+                    if (input.equals("0")) {
+                        continue;  // Cancel unequip action
+                    }
+
+                    try {
+                        Item.EquipmentSlot slot = Item.EquipmentSlot.valueOf(input);
+                        player.unequipSlot(slot);  // Unequip the item in that slot
+                        System.out.println("Unequipped item from " + slot + " slot.");
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Invalid slot name.");
+                    }
+
                 } else {
-                    System.out.println("Invalid slot.");
+                    System.out.println("Invalid option.");
                 }
-            } else {
-                System.out.println(
-                        "\nCharacter created: " + player.getName() +
-                                "\nStats: [Health: " + player.getHealth() +
-                                ", Attack: " + player.getAttack() +
-                                ", Defense: " + player.getDefense() +
-                                ", Speed: " + player.getSpeed() + "]"
-                );
+
+            } else if (choice == 3) {  // Show Stats
+                System.out.println("\nCharacter stats:");
+                System.out.println("Health: " + player.getHealth());
+                System.out.println("Attack: " + player.getAttack());
+                System.out.println("Defense: " + player.getDefense());
+                System.out.println("Speed: " + player.getSpeed());
             }
         }
 

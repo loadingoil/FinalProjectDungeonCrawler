@@ -18,6 +18,10 @@ public abstract class Item {
         this.slot = isEquippable ? slot : null;  // Ensure slot is null if not equippable
     }
 
+    public EquipmentSlot getSlot() {
+        return slot;
+    }
+
     public String getName() {
         return name;
     }
@@ -28,10 +32,6 @@ public abstract class Item {
 
     public boolean isEquippable() {
         return isEquippable;
-    }
-
-    public EquipmentSlot getSlot() {
-        return slot;
     }
 
     /**
