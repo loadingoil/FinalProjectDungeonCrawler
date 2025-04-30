@@ -14,7 +14,9 @@ public abstract class Entity {
         this.health = Math.max(0, this.health - damage);
     }
 
-
+    /**
+     * Sets both current and maximum health, plus attack, defense, and speed.
+     */
     public void setStats(int health, int attack, int defense, int speed) {
         this.health = health;
         this.maxHealth = health;
@@ -36,11 +38,19 @@ public abstract class Entity {
         return name;
     }
 
-    public boolean isAlive() { return health > 0; }
+    public boolean isAlive() {
+        return health > 0;
+    }
 
-    public int getAttack() { return attack; }
+    public int getAttack() {
+        return attack;
+    }
 
-    public int getDefense() { return defense; }
+    public int getDefense() {
+        return defense;
+    }
 
-    public int getSpeed() { return speed; }
+    public int getSpeed() {
+        return speed;
+    }
 }
