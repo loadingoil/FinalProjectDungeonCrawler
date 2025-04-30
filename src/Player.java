@@ -5,17 +5,28 @@ import java.util.ArrayList;
  * Manages inventory, equipment, and stat calculations.
  */
 public class Player extends Entity {
+    // Default “base” stats before allocation
+    private static final int DEFAULT_HEALTH = 100;
+    private static final int DEFAULT_ATTACK = 10;
+    private static final int DEFAULT_DEFENSE = 20;
+    private static final int DEFAULT_SPEED = 20;
+
+    // Maximum number of items the player can carry
     private static final int MAX_INVENTORY = 10;
 
     protected ArrayList<Item> inventory;
     private Item[] equippedItems;
     private int statPoints;
 
-    // Base stats for equipment reset
-    private int baseHealth = 100;
-    private int baseAttack = 10;
-    private int baseDefense = 20;
-    private int baseSpeed = 20;
+    // These start at the defaults, and will be bumped by allocateStats(...)
+    private int baseHealth = DEFAULT_HEALTH;
+    private int baseAttack = DEFAULT_ATTACK;
+    private int baseDefense = DEFAULT_DEFENSE;
+    private int baseSpeed = DEFAULT_SPEED;
+
+    // Current live stats (health, attack, defense, speed)
+    // These are set via setStats(...) in Entity
+    // and modified by allocateStats(...) and applyEquipmentStats()
 
     /**
      * Constructs a new Player.
@@ -28,27 +39,51 @@ public class Player extends Entity {
         this.statPoints = statPoints;
         this.inventory = new ArrayList<>();
         this.equippedItems = new Item[4];
+        // Initialize current stats to the default bases
+        setStats(baseHealth, baseAttack, baseDefense, baseSpeed);
+    }
+
+    /**
+     * Allocates starting stats by *adding* the given points
+     * on top of the default base stats, then sets current stats.
+     *
+     * @param healthAlloc  points to add to Health
+     * @param attackAlloc  points to add to Attack
+     * @param defenseAlloc points to add to Defense
+     * @param speedAlloc   points to add to Speed
+     */
+    public void allocateStats(int healthAlloc, int attackAlloc, int defenseAlloc, int speedAlloc) {
+        // Bump the base stats
+        this.baseHealth += healthAlloc;
+        this.baseAttack += attackAlloc;
+        this.baseDefense += defenseAlloc;
+        this.baseSpeed += speedAlloc;
+
+        // Update current stats to match the new bases
+        setStats(baseHealth, baseAttack, baseDefense, baseSpeed);
     }
 
     /**
      * Adds an item to the inventory if there is room (max 10 items).
      *
-     * @return true if successful, false if inventory is full
+     * @param item the item to add
+     * @return true if added successfully, false if inventory is full
      */
     public boolean addItem(Item item) {
         if (inventory.size() < MAX_INVENTORY) {
             inventory.add(item);
             return true;
         }
-        System.out.println("Cannot add " + item.getName() + ": inventory is full ("
-                + MAX_INVENTORY + " items).");
+        System.out.println("Cannot add " + item.getName() +
+                ": inventory is full (" + MAX_INVENTORY + " items).");
         return false;
     }
 
     /**
      * Equips an item if it is equippable and a slot is available.
      *
-     * @return true if successful
+     * @param item the item to equip
+     * @return true if equipped successfully, false otherwise
      */
     public boolean equipItem(Item item) {
         if (item.isEquippable() && inventory.remove(item)) {
@@ -66,6 +101,8 @@ public class Player extends Entity {
 
     /**
      * Unequips an item at a specific slot index.
+     *
+     * @param slotIndex index 0–3 of the slot to clear
      */
     public void unequipItem(int slotIndex) {
         if (slotIndex >= 0
@@ -79,6 +116,8 @@ public class Player extends Entity {
     /**
      * Uses either a consumable or equipment from the inventory.
      * Equipment is equipped (if a slot is free) and then stats are reapplied.
+     *
+     * @param item the item to use or equip
      */
     public void useItem(Item item) {
         if (item.isEquippable()) {
@@ -103,10 +142,10 @@ public class Player extends Entity {
      * Resets stats to base and reapplies equipment bonuses.
      */
     public void applyEquipmentStats() {
-        // Reset to base
+        // Reset current stats to base values
         setStats(baseHealth, baseAttack, baseDefense, baseSpeed);
 
-        // Sum up bonuses
+        // Sum up bonuses from each equipped Equipment
         int bonusHealth = 0;
         int bonusAttack = 0;
         int bonusDefense = 0;
@@ -122,8 +161,7 @@ public class Player extends Entity {
             }
         }
 
-        // Apply bonuses on top of base
-        // (setStats sets maxHealth, attack, defense, speed)
+        // Apply bonuses on top of base stats
         setStats(
                 baseHealth + bonusHealth,
                 baseAttack + bonusAttack,
@@ -160,6 +198,8 @@ public class Player extends Entity {
 
     /**
      * Returns a string representation of the inventory slots.
+     *
+     * @return inventory listing
      */
     public String inventoryToString() {
         StringBuilder sb = new StringBuilder();
@@ -172,7 +212,7 @@ public class Player extends Entity {
         }
 
         if (!inventory.isEmpty()) {
-            sb.setLength(sb.length() - 2); // remove trailing comma + space
+            sb.setLength(sb.length() - 2); // remove trailing ", "
         } else {
             sb.append("Empty");
         }
