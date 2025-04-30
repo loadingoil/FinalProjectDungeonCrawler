@@ -136,13 +136,7 @@ public class DungeonMaster {
         player = new Player(name, totalPoints);
         player.allocateStats(health, attack, defense, speed);
 
-        System.out.println(
-                "\nCharacter created: " + player.getName() +
-                        "\nStats: [Health: " + player.getHealth() +
-                        ", Attack: " + player.getAttack() +
-                        ", Defense: " + player.getDefense() +
-                        ", Speed: " + player.getSpeed() + "]"
-        );
+        System.out.println("\nCharacter created: " + player.getName() + "\nStats: [Health: " + player.getHealth() + ", Attack: " + player.getAttack() + ", Defense: " + player.getDefense() + ", Speed: " + player.getSpeed() + "]");
         return player;
     }
 
@@ -180,13 +174,7 @@ public class DungeonMaster {
         currentRoom = next;
 
         // 2) Announce the room using the Floor’s room index (adjusted by +1 for human-readable format)
-        System.out.println(
-                "You enter Room "
-                        + (currentFloor.getRoomIndex() - 1)
-                        + " of Floor "
-                        + currentFloorNumber
-                        + "."
-        );
+        System.out.println("You enter Room " + (currentFloor.getRoomIndex() - 1) + " of Floor " + currentFloorNumber + ".");
 
         // 3) Handle exactly one interaction/combat per call
         handleRoom(currentRoom);
@@ -241,10 +229,8 @@ public class DungeonMaster {
      */
     public void handleBattle(Player player, Hostile enemy) {
         System.out.println("A battle begins against " + enemy.getName() + "!");
-
         while (player.isAlive() && enemy.isAlive()) {
             int choice = 0;
-
             while (choice != 1 && choice != 2 && choice != 3) {
                 System.out.println("\nEnter 1 to Attack");
                 System.out.println("Enter 2 to Use, Equip, or Unequip Item");
@@ -260,8 +246,7 @@ public class DungeonMaster {
             }
 
             if (choice == 1) {  // Attack action
-                boolean playerTurn = (player.getSpeed() > enemy.getSpeed()) ||
-                        (player.getSpeed() == enemy.getSpeed() && new Random().nextBoolean());
+                boolean playerTurn = (player.getSpeed() > enemy.getSpeed()) || (player.getSpeed() == enemy.getSpeed() && new Random().nextBoolean());
 
                 if (playerTurn) {
                     enemy.takeDamage(player.getAttack());
@@ -345,10 +330,7 @@ public class DungeonMaster {
                 }
 
             } else if (choice == 3) {  // Show Stats
-                System.out.println("Stats: [Health: " + player.getHealth() +
-                        ", Attack: " + player.getAttack() +
-                        ", Defense: " + player.getDefense() +
-                        ", Speed: " + player.getSpeed() + "]");
+                System.out.println("Stats: [Health: " + player.getHealth() + ", Attack: " + player.getAttack() + ", Defense: " + player.getDefense() + ", Speed: " + player.getSpeed() + "]");
             }
         }
 

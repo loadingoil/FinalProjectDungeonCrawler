@@ -36,10 +36,14 @@ public class Apothecary extends Neutral {
     private Consumable getRandomConsumable() {
         int roll = random.nextInt(3);
         switch (roll) {
-            case 0: return new HealthPotion();
-            case 1: return new GreaterHealthPotion();
-            case 2: return new SuperiorHealthPotion();
-            default: return new HealthPotion();
+            case 0:
+                return new HealthPotion();
+            case 1:
+                return new GreaterHealthPotion();
+            case 2:
+                return new SuperiorHealthPotion();
+            default:
+                return new HealthPotion();
         }
     }
 }
