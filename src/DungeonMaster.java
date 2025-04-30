@@ -248,7 +248,7 @@ public class DungeonMaster {
             int choice = 0;
             while (choice != 1 && choice != 2) {
                 System.out.println("\nEnter 1 to Attack\nEnter 2 to Use/Equip Item");
-                player.inventoryToString();
+                System.out.println(player.inventoryToString());
                 if (scan.hasNextInt()) {
                     choice = scan.nextInt();
                 } else {
