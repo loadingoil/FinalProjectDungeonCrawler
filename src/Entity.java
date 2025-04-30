@@ -10,8 +10,10 @@ public abstract class Entity {
     protected int speed;
 
     public void takeDamage(int damage) {
+        damage = Math.max(0, damage);   // reject negative damage
         this.health = Math.max(0, this.health - damage);
     }
+
 
     public void setStats(int health, int attack, int defense, int speed) {
         this.health = health;
