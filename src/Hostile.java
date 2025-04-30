@@ -28,8 +28,4 @@ public abstract class Hostile extends Entity {
         setStats(newHealth, newAttack, newDefense, newSpeed);
     }
 
-    public void attackPlayer(Player player) {
-        int damage = Math.max(0, this.attack - player.calculateTotalDefense());
-        player.takeDamage(damage);
-    }
 }

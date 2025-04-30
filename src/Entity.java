@@ -1,3 +1,5 @@
+import java.util.concurrent.ThreadLocalRandom;
+
 /**
  * Abstract base class for all entities.
  */
@@ -8,6 +10,8 @@ public abstract class Entity {
     protected int attack;
     protected int defense;
     protected int speed;
+    protected int minDamage;
+    protected int maxDamage;
 
     public void takeDamage(int damage) {
         damage = Math.max(0, damage);   // reject negative damage
@@ -23,15 +27,14 @@ public abstract class Entity {
         this.attack = attack;
         this.defense = defense;
         this.speed = speed;
+        // Initialize our randomized damage range:
+        this.minDamage = Math.max(1, attack / 2);
+        this.maxDamage = attack;
     }
 
     // Added getters
     public int getHealth() {
         return health;
-    }
-
-    public int getMaxHealth() {
-        return maxHealth;
     }
 
     public String getName() {
@@ -43,7 +46,7 @@ public abstract class Entity {
     }
 
     public int getAttack() {
-        return attack;
+        return ThreadLocalRandom.current().nextInt(minDamage, maxDamage + 1);
     }
 
     public int getDefense() {
